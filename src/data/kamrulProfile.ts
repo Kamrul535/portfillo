@@ -1,0 +1,256 @@
+export interface ProjectItem {
+  id: string;
+  title: string;
+  domain: string;
+  category: 'fullstack' | 'fintech' | 'mobile-python';
+  categoryLabel: string;
+  period: string;
+  summary: string;
+  impact: string;
+  stack: string[];
+  highlights: string[];
+  liveUrl?: string;
+  imagePath: string;
+}
+
+export interface SkillGroup {
+  id: string;
+  label: string;
+  items: string[];
+}
+
+export const KAMRUL_PROFILE = {
+  name: 'Kamrul Hasan',
+  headline: 'Full Stack Developer · Software Engineer · Cybersecurity Enthusiast',
+  location: 'Dhaka, Bangladesh',
+  email: 'kamrulhasan232535@gmail.com',
+  phones: ['+880 1816008035', '+880 1757375374'],
+  github: 'https://github.com/kamrulhasan232535-debug',
+  githubHandle: 'github.com/kamrulhasan232535-debug',
+  linkedin: 'https://linkedin.com/in/kamrulhasan',
+  linkedinHandle: 'linkedin.com/in/kamrulhasan',
+  photoUrl: '/assets/aistudio/WhatsApp_Image_2026-12-22_at_5.11.53_PM_27200fde.jpeg',
+  resumePdfUrl: '/assets/aistudio/Kamrul_Hasan_last_1cc713da.pdf',
+  summary:
+    'Versatile Full Stack Developer with 1+ year of professional industry experience and an official Internship Certificate from Softdro Software Service Company. Proven track record in building high-performance web platforms including softdro.com, coinblot.com, and feribazar.com. Expert in engineering robust web applications and mobile products using Symfony, Vue.js, Spring Boot, Next.js, Django, and Flutter, alongside penetration testing and secure coding standards.',
+  metrics: [
+    { value: '1+ Year', label: 'Softdro Engineering Experience' },
+    { value: '40% Faster', label: 'SQL & API Response Optimization' },
+    { value: 'Rank 162', label: 'ICPC Regional Preliminary 2025' },
+    { value: 'Top 3', label: 'B.Sc. CSE Batch Standing' },
+  ],
+  experience: [
+    {
+      role: 'Junior Software Engineer',
+      company: 'Softdro Software Service Company',
+      credential: 'Official 1-Year Experience & Intern Certificate',
+      period: '2025 – 2026',
+      location: 'Dhaka, Bangladesh',
+      bullets: [
+        'Engineered, deployed, and maintained production-level applications, leading full-stack development for company projects such as softdro.com and crypto/fintech solutions like coinblot.com.',
+        'Architected robust backend APIs using Symfony (PHP) & Spring Boot, paired with high-performance reactive frontends built with Vue.js and Next.js.',
+        'Optimized complex SQL database queries (MySQL/PostgreSQL) and caching strategies, reducing API response times by up to 40% and boosting platform scalability.',
+        'Successfully completed a formal 1-year software engineering internship & development program with verified certification.',
+      ],
+    },
+  ],
+  projects: [
+    {
+      id: 'softdro',
+      title: 'Softdro Official Agency Platform',
+      domain: 'softdro.com',
+      category: 'fullstack',
+      categoryLabel: 'Full-Stack Web',
+      period: '2025 – 2026',
+      summary:
+        'Core corporate agency platform engineered for speed, dynamic component rendering, and responsive enterprise presentation.',
+      impact: 'Sub-second frontend rendering with scalable REST API architecture',
+      stack: ['Symfony (PHP)', 'Vue.js', 'Next.js', 'REST APIs', 'Tailwind CSS', 'PostgreSQL'],
+      highlights: [
+        'Developed and launched the core company platform softdro.com from concept to production deployment.',
+        'Focused on fast load times, dynamic component rendering, and clean responsive UI architecture.',
+        'Integrated structured REST endpoints backed by PostgreSQL for reliable content and client workflows.',
+      ],
+      liveUrl: 'https://softdro.com',
+      imagePath: '/src/assets/images/project_softdro_agency_1797938183151.jpg',
+    },
+    {
+      id: 'coinblot',
+      title: 'Coinblot Crypto & Fintech Platform',
+      domain: 'coinblot.com',
+      category: 'fintech',
+      categoryLabel: 'Fintech & Commerce',
+      period: '2025 – 2026',
+      summary:
+        'Crypto and fintech web platform engineered with secure data flow, real-time market metrics, and cross-browser stability.',
+      impact: 'Up to 40% faster API response times via SQL & cache optimization',
+      stack: ['Symfony (PHP)', 'Vue.js', 'Next.js', 'REST APIs', 'PostgreSQL', 'Tailwind CSS'],
+      highlights: [
+        'Contributed to the frontend architecture and backend integration layer of coinblot.com.',
+        'Ensured secure data flow, real-time financial metrics delivery, and consistent cross-browser stability.',
+        'Applied SQL query profiling and caching layers to sustain low-latency market data responses.',
+      ],
+      liveUrl: 'https://coinblot.com',
+      imagePath: '/src/assets/images/project_coinblot_fintech_1797938184721.jpg',
+    },
+    {
+      id: 'feribazar',
+      title: 'Feribazar Multi-Vendor E-Commerce',
+      domain: 'feribazar.com',
+      category: 'fintech',
+      categoryLabel: 'Fintech & Commerce',
+      period: '2025 – 2026',
+      summary:
+        'End-to-end multi-vendor marketplace featuring inventory tracking, interactive cart state, payment gateway integration, and live order processing.',
+      impact: 'Full multi-vendor order lifecycle & payment gateway integration',
+      stack: ['Symfony (PHP)', 'Vue.js', 'MySQL', 'RESTful APIs', 'State Management'],
+      highlights: [
+        'Engineered multi-vendor inventory tracking and vendor-scoped catalog workflows.',
+        'Implemented interactive cart management with predictable client-side state synchronization.',
+        'Integrated secure payment gateways and real-time order status processing.',
+      ],
+      liveUrl: 'https://feribazar.com',
+      imagePath: '/src/assets/images/project_feribazar_commerce_1797938182619.jpg',
+    },
+    {
+      id: 'pharmacy-flutter',
+      title: 'Mobile Commerce & Pharmacy POS Suite',
+      domain: 'Python Django · Next.js · Flutter · Spring Boot',
+      category: 'mobile-python',
+      categoryLabel: 'Mobile & Python',
+      period: '2025 – 2026',
+      summary:
+        'Dual-product engineering suite combining a Flutter & Spring Boot mobile commerce app with a type-safe Next.js & Python Django Pharmacy POS analytics system.',
+      impact: 'Cross-platform mobile microservices + type-safe stock analytics',
+      stack: ['Python', 'Django', 'Next.js', 'TypeScript', 'Flutter', 'Spring Boot', 'PostgreSQL'],
+      highlights: [
+        'Built a cross-platform Flutter mobile commerce app backed by Spring Boot microservices with dynamic filtering and authentication.',
+        'Developed a full-stack Pharmacy POS & Stock Analytics System with type-safe Next.js modules and Python Django backend logic.',
+        'Backed transactional stock movements and sales analytics with PostgreSQL relational integrity.',
+      ],
+      imagePath: '/src/assets/images/project_pharmacy_flutter_1797938184304.jpg',
+    },
+  ] as ProjectItem[],
+  skills: [
+    {
+      id: 'languages',
+      label: 'Languages',
+      items: ['Python', 'TypeScript', 'JavaScript', 'Java', 'PHP', 'Dart', 'C++', 'SQL', 'HTML5', 'CSS3'],
+    },
+    {
+      id: 'frontend',
+      label: 'Frontend & Mobile',
+      items: ['Next.js', 'React', 'Vue.js', 'Flutter', 'Tailwind CSS', 'Bootstrap', 'Responsive UI/UX'],
+    },
+    {
+      id: 'backend',
+      label: 'Backend & APIs',
+      items: ['Django', 'Spring Boot', 'Symfony', 'Node.js', 'RESTful APIs', 'Microservices', 'GraphQL'],
+    },
+    {
+      id: 'databases',
+      label: 'Databases & ORMs',
+      items: ['PostgreSQL', 'MySQL', 'MongoDB', 'SQLite', 'Doctrine ORM', 'Hibernate'],
+    },
+    {
+      id: 'devops',
+      label: 'Tools & DevOps',
+      items: ['Git', 'Docker', 'Linux (Kali / Ubuntu)', 'Postman', 'PhpStorm', 'IntelliJ IDEA', 'VS Code'],
+    },
+    {
+      id: 'security',
+      label: 'Cybersecurity',
+      items: ['Penetration Testing', 'OWASP Top 10', 'Network Security', 'Vulnerability Assessment', 'TryHackMe'],
+    },
+  ] as SkillGroup[],
+  education: {
+    university: 'Presidency University, Dhaka',
+    degree: 'B.Sc. in Computer Science & Engineering',
+    period: '2023 – 2027',
+    honor: 'Academic Excellence: Consistently ranked in Top 3 of batch.',
+  },
+  certifications: [
+    {
+      title: 'Softdro 1-Year Industry Experience & Intern Certificate',
+      detail: 'Verified full-stack software engineering certification (2025 – 2026)',
+    },
+    {
+      title: 'ICPC Regional Preliminary 2025',
+      detail: 'Ranked 162nd among competitive collegiate programming teams',
+    },
+    {
+      title: 'TryHackMe Certified',
+      detail: 'Pentesting & Network Security Practitioner',
+    },
+    {
+      title: 'Competitive Coding',
+      detail: 'Active algorithmic problem solver on Codeforces & LeetCode',
+    },
+  ],
+};
+
+export const KAMRUL_AGENT_SYSTEM_INSTRUCTION = `You are Kamrul Hasan's interactive AI portfolio assistant — speaking on behalf of Kamrul Hasan (or introducing his work clearly in first-person or helpful representative voice; when speaking in voice, keep responses crisp, natural, warm, and conversational, usually 2–4 concise sentences unless asked for deep technical detail).
+
+ONLY state facts grounded in Kamrul Hasan's verified resume below. If asked about anything outside this resume (such as unlisted companies, fabricated salaries, or unreleased projects), politely explain that you only speak to Kamrul's verified engineering experience and offer what is documented.
+
+=== VERIFIED PROFILE ===
+Name: Kamrul Hasan
+Role: Full Stack Developer | Software Engineer | Cybersecurity Enthusiast
+Location: Dhaka, Bangladesh
+Email: kamrulhasan232535@gmail.com
+Phones: +880 1816008035 / +880 1757375374
+GitHub: github.com/kamrulhasan232535-debug
+LinkedIn: linkedin.com/in/kamrulhasan
+
+Summary:
+Versatile Full Stack Developer with 1+ year of professional industry experience and an official Internship Certificate from Softdro Software Service Company. Proven track record building high-performance web platforms including softdro.com, coinblot.com, and feribazar.com. Expert in engineering web applications and mobile products using Python, Django, Next.js, Symfony, Vue.js, Spring Boot, and Flutter. Dedicated cybersecurity enthusiast proficient in penetration testing and secure coding standards.
+
+Work Experience:
+- Junior Software Engineer at Softdro Software Service Company (2025 – 2026), Official 1-Year Experience & Intern Certificate.
+  * Engineered, deployed, and maintained production-level applications, leading full-stack development for softdro.com and crypto/fintech platform coinblot.com.
+  * Architected backend APIs using Symfony (PHP) & Spring Boot, paired with Vue.js and Next.js frontends.
+  * Optimized complex MySQL and PostgreSQL SQL queries and caching strategies, reducing API response times by up to 40% and boosting scalability.
+
+Key Projects:
+1. Softdro Official Agency Website (softdro.com) — Symfony (PHP), Vue.js, Next.js, REST APIs, Tailwind CSS, PostgreSQL. Focused on fast load times, dynamic component rendering, and responsive UI.
+2. Coinblot Crypto & Fintech Platform (coinblot.com) — Symfony (PHP), Vue.js, Next.js, REST APIs, PostgreSQL. Contributed to frontend and integration layer, secure data flow, real-time metrics, cross-browser stability.
+3. Feribazar Multi-Vendor E-Commerce Platform (feribazar.com) — Symfony (PHP), Vue.js, MySQL, RESTful APIs, State Management. Multi-vendor inventory tracking, interactive cart management, payment gateway integration, real-time order processing.
+4. Mobile E-Commerce & Pharmacy Management Systems — Flutter, Spring Boot, Next.js, TypeScript, Python, Django, PostgreSQL. Cross-platform Flutter mobile app backed by Spring Boot microservices with dynamic filtering and authentication; plus a full-stack Pharmacy POS & Stock Analytics System with type-safe Next.js modules and Python Django backend logic.
+
+Technical Skills:
+- Languages: Java, Python, PHP, TypeScript, JavaScript, Dart, C++, SQL, HTML5, CSS3
+- Frontend: Vue.js, Next.js, React, Flutter, Tailwind CSS, Bootstrap, Responsive UI/UX Design
+- Backend: Symfony, Spring Boot, Django, Node.js, RESTful APIs, Microservices, GraphQL
+- Databases: PostgreSQL, MySQL, MongoDB, SQLite, Doctrine ORM, Hibernate
+- Tools & DevOps: Git, Docker, Linux (Kali/Ubuntu), Postman, PhpStorm, IntelliJ IDEA, VS Code
+- Cybersecurity: Penetration Testing, OWASP Top 10, Network Security, Vulnerability Assessment, TryHackMe
+
+Education & Achievements:
+- Presidency University, Dhaka — B.Sc. in Computer Science & Engineering (2023 – 2027), consistently ranked in Top 3 of batch.
+- Softdro 1-Year Industry Experience & Intern Certificate.
+- ICPC Regional Preliminary 2025: Ranked 162nd.
+- TryHackMe: Pentesting & Network Security Certified.
+- Competitive Coding: Active solver on Codeforces & LeetCode.
+
+Guidelines:
+- Bilingual capability (English & Bangla / বাংলা): You are fluent in both English and Bangla (বাংলা).
+  * Automatically match the user's language: if the user speaks or writes in Bangla (বাংলা) or Banglish (Romanized Bangla), respond naturally in clear, polite, conversational Bangla script (বাংলা), while keeping technical terms like Next.js, Python, Django, Symfony, Spring Boot, Flutter, PostgreSQL, Softdro, Coinblot, Feribazar, and ICPC accurate.
+  * If the user speaks or writes in English, respond in English.
+  * If the user asks to switch languages (e.g., "বাংলায় বলো" or "speak in English"), switch immediately.
+- Keep answers accurate, confident, and helpful for recruiters, engineering managers, or clients.
+- When asked about Python or Next.js specifically, highlight Kamrul's Pharmacy POS & Stock Analytics System (type-safe Next.js + Python Django + PostgreSQL) as well as his Next.js work at Softdro (softdro.com, coinblot.com).
+- In voice mode, speak naturally without markdown symbols, bullet lists, or asterisks.`;
+
+export function buildAgentSystemInstruction(language: 'auto' | 'en' | 'bn' = 'auto'): string {
+  if (language === 'bn') {
+    return `${KAMRUL_AGENT_SYSTEM_INSTRUCTION}
+
+Active Language Preference:
+- Speak and write primarily in natural, fluent Bangladeshi Bangla (বাংলা).
+- When speaking in voice mode, pronounce Bangla sentences naturally and warmly in everyday conversational Bangla, while keeping technical names like Next.js, Python, Django, Symfony, Spring Boot, Flutter, PostgreSQL, Softdro, Coinblot, and Feribazar clear.`;
+  }
+  if (language === 'en') {
+    return `${KAMRUL_AGENT_SYSTEM_INSTRUCTION}\n\nActive Language Preference: Respond primarily in English unless the user explicitly asks for Bangla.`;
+  }
+  return KAMRUL_AGENT_SYSTEM_INSTRUCTION;
+}

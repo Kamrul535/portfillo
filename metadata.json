@@ -1,0 +1,6 @@
+{
+  "name": "Kamrul Hasan — Full Stack & Security Engineer Portfolio",
+  "description": "Portfolio of Kamrul Hasan, Full Stack Developer, Software Engineer, and Cybersecurity Enthusiast, featuring an interactive real-time voice and text AI agent grounded in his verified engineering experience.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

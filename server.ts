@@ -4,12 +4,11 @@ import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
-  FunctionDeclaration,
   GoogleGenAI,
-  LiveServerMessage,
   Modality,
   Type,
 } from '@google/genai';
+import type { FunctionDeclaration, LiveServerMessage } from '@google/genai';
 import nodemailer from 'nodemailer';
 import { WebSocketServer, WebSocket } from 'ws';
 import { buildAgentSystemInstruction } from './src/data/kamrulProfile.ts';

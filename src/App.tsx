@@ -97,14 +97,17 @@ export default function App() {
         throw new Error(data.error || 'Could not send message.');
       }
       setContactResult({
-        type: 'success',
+        type: data.sent ? 'success' : 'error',
         text: data.sent
           ? 'Email delivered directly to Kamrul at kamrulhasan232535@gmail.com.'
-          : 'Message prepared. Please reach Kamrul directly at kamrulhasan232535@gmail.com (SMTP credentials are not configured on this server yet).',
+          : data.error ||
+            'Email could not be delivered directly from this server. Please reach Kamrul at kamrulhasan232535@gmail.com.',
       });
-      setContactName('');
-      setContactEmail('');
-      setContactMessage('');
+      if (data.sent) {
+        setContactName('');
+        setContactEmail('');
+        setContactMessage('');
+      }
     } catch (err) {
       setContactResult({
         type: 'error',

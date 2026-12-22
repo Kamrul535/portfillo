@@ -966,7 +966,12 @@ export const VoiceAgentDrawer: React.FC<VoiceAgentDrawerProps> = ({
                           </div>
 
                           {!msg.emailStatus.sent && (
-                            <div className="pt-1">
+                            <div className="pt-1 space-y-2">
+                              {msg.emailStatus.error && (
+                                <p className="text-[11px] text-amber-300/90">
+                                  {msg.emailStatus.error}
+                                </p>
+                              )}
                               <a
                                 href={msg.emailStatus.mailtoUrl}
                                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#E5A93C] px-3 py-1.5 text-xs font-semibold text-[#08090C] transition-colors hover:bg-[#F2BA52]"

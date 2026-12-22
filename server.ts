@@ -224,14 +224,22 @@ async function sendPortfolioEmail(raw: Partial<EmailPayload>): Promise<EmailDisp
       port: smtpPort,
       secure: smtpPort === 465,
       requireTLS: smtpPort !== 465 && useTls,
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
       auth: {
         user: smtpUser,
         pass: smtpPass,
       },
     });
 
+    const smtpFrom =
+      smtpHost.toLowerCase().includes('gmail')
+        ? `"Portfolio AI Agent" <${smtpUser}>`
+        : defaultFrom || `"Portfolio AI Agent" <${smtpUser}>`;
+
     await transporter.sendMail({
-      from: defaultFrom || `"Portfolio AI Agent" <${smtpUser}>`,
+      from: smtpFrom,
       to: KAMRUL_TARGET_EMAIL,
       replyTo: `"${summary.senderName}" <${summary.senderEmail}>`,
       subject: emailSubject,
@@ -694,6 +702,7 @@ async function startServer() {
       ok: true,
       sent: emailResult.sent,
       needsSmtpSetup: emailResult.needsSmtpSetup,
+      error: emailResult.error,
       mailtoUrl: emailResult.mailtoUrl,
       receivedAt: new Date().toISOString(),
       recipient: KAMRUL_TARGET_EMAIL,

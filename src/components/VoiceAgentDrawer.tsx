@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
+  CheckCircle2,
+  ExternalLink,
   Loader2,
+  Mail,
   Mic,
   MicOff,
   PhoneOff,
@@ -12,11 +15,27 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 
+export interface EmailStatusPayload {
+  sent: boolean;
+  needsSmtpSetup?: boolean;
+  error?: string;
+  recipient: string;
+  mailtoUrl: string;
+  summary: {
+    emailType: string;
+    subject: string;
+    senderName: string;
+    senderEmail: string;
+    message: string;
+  };
+}
+
 export interface AgentMessage {
   id: string;
   role: 'user' | 'assistant';
   text: string;
   source: 'chat' | 'voice';
+  emailStatus?: EmailStatusPayload;
 }
 
 interface VoiceAgentDrawerProps {
@@ -30,8 +49,8 @@ interface VoiceAgentDrawerProps {
 const STARTER_PROMPTS = [
   'Tell me about Kamrul’s Python & Next.js work',
   'কামরুলের Softdro অভিজ্ঞতা ও প্রজেক্ট সম্পর্কে বলো',
-  'How did he optimize API response times by 40%?',
-  'তাঁর সাইবারসিকিউরিটি ও ICPC অর্জন কী কী?',
+  'I want to send an email to Kamrul',
+  'আমি কামরুলকে একটি ইমেইল পাঠাতে চাই',
 ];
 
 type AgentLanguage = 'auto' | 'en' | 'bn';
@@ -353,6 +372,7 @@ export const VoiceAgentDrawer: React.FC<VoiceAgentDrawerProps> = ({
             audio?: string;
             inputTranscript?: string;
             outputTranscript?: string;
+            emailStatus?: EmailStatusPayload;
             interrupted?: boolean;
             turnComplete?: boolean;
             error?: string;
@@ -365,6 +385,21 @@ export const VoiceAgentDrawer: React.FC<VoiceAgentDrawerProps> = ({
           if (data.error) {
             setVoiceError(data.error);
             setVoiceStatus('error');
+          }
+          if (data.emailStatus) {
+            const emailStatus = data.emailStatus;
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: `v-email-${Date.now()}`,
+                role: 'assistant',
+                source: 'voice',
+                text: emailStatus.sent
+                  ? `Email sent to ${emailStatus.recipient}`
+                  : `Email draft prepared for ${emailStatus.recipient}`,
+                emailStatus,
+              },
+            ]);
           }
           if (data.interrupted) {
             clearScheduledAudio();
@@ -531,11 +566,19 @@ export const VoiceAgentDrawer: React.FC<VoiceAgentDrawerProps> = ({
             if (!dataLine) continue;
             const payload = JSON.parse(dataLine.slice(6)) as {
               delta?: string;
+              emailStatus?: EmailStatusPayload;
               error?: string;
               done?: boolean;
             };
             if (payload.error) {
               throw new Error(payload.error);
+            }
+            if (payload.emailStatus) {
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantMsgId ? { ...m, emailStatus: payload.emailStatus } : m
+                )
+              );
             }
             if (payload.delta) {
               setMessages((prev) =>
@@ -838,11 +881,62 @@ export const VoiceAgentDrawer: React.FC<VoiceAgentDrawerProps> = ({
                           : 'border border-white/[0.08] bg-[#131720] text-[#E2E8F0]'
                       }`}
                     >
-                      {msg.text || (
+                      {msg.text ? (
+                        <div className="whitespace-pre-wrap">{msg.text}</div>
+                      ) : (
                         <span className="inline-flex items-center gap-2 text-xs text-[#9CA3AF]">
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           <span>Thinking...</span>
                         </span>
+                      )}
+
+                      {msg.emailStatus && (
+                        <div className="mt-3 rounded-xl border border-white/10 bg-[#0B0D12] p-3.5 text-xs space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 font-semibold text-[#F2F4F8]">
+                              {msg.emailStatus.sent ? (
+                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                              ) : (
+                                <Mail className="h-3.5 w-3.5 text-[#E5A93C]" />
+                              )}
+                              <span>
+                                {msg.emailStatus.sent
+                                  ? 'Email Delivered'
+                                  : 'Email Draft Ready'}
+                              </span>
+                            </span>
+                            <span className="font-mono text-[11px] text-[#9CA3AF]">
+                              {msg.emailStatus.summary.emailType}
+                            </span>
+                          </div>
+
+                          <div className="space-y-1 text-[#CBD5E1]">
+                            <p>
+                              <span className="text-[#9CA3AF]">To: </span>
+                              {msg.emailStatus.recipient}
+                            </p>
+                            <p>
+                              <span className="text-[#9CA3AF]">From: </span>
+                              {msg.emailStatus.summary.senderName} ({msg.emailStatus.summary.senderEmail})
+                            </p>
+                            <p>
+                              <span className="text-[#9CA3AF]">Subject: </span>
+                              {msg.emailStatus.summary.subject}
+                            </p>
+                          </div>
+
+                          {!msg.emailStatus.sent && (
+                            <div className="pt-1">
+                              <a
+                                href={msg.emailStatus.mailtoUrl}
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-[#E5A93C] px-3 py-1.5 text-xs font-semibold text-[#08090C] transition-colors hover:bg-[#F2BA52]"
+                              >
+                                <ExternalLink className="h-3 w-3" />
+                                <span>Send via Email App</span>
+                              </a>
+                            </div>
+                          )}
+                        </div>
                       )}
                     </div>
 

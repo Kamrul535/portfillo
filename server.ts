@@ -3,7 +3,14 @@ import express from 'express';
 import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { GoogleGenAI, LiveServerMessage, Modality } from '@google/genai';
+import {
+  FunctionDeclaration,
+  GoogleGenAI,
+  LiveServerMessage,
+  Modality,
+  Type,
+} from '@google/genai';
+import nodemailer from 'nodemailer';
 import { WebSocketServer, WebSocket } from 'ws';
 import { buildAgentSystemInstruction } from './src/data/kamrulProfile.ts';
 
@@ -38,13 +45,206 @@ interface ChatTurn {
   text: string;
 }
 
+interface EmailPayload {
+  emailType: string;
+  subject: string;
+  senderName: string;
+  senderEmail: string;
+  message: string;
+}
+
+interface EmailDispatchResult {
+  sent: boolean;
+  needsSmtpSetup?: boolean;
+  error?: string;
+  recipient: string;
+  mailtoUrl: string;
+  summary: EmailPayload;
+}
+
+const KAMRUL_TARGET_EMAIL = 'kamrulhasan232535@gmail.com';
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function buildMailtoUrl(payload: EmailPayload): string {
+  const subject = encodeURIComponent(`[${payload.emailType}] ${payload.subject}`);
+  const body = encodeURIComponent(
+    `From: ${payload.senderName} (${payload.senderEmail})\nCategory: ${payload.emailType}\n\n${payload.message}`
+  );
+  return `mailto:${KAMRUL_TARGET_EMAIL}?subject=${subject}&body=${body}`;
+}
+
+async function sendPortfolioEmail(raw: Partial<EmailPayload>): Promise<EmailDispatchResult> {
+  const summary: EmailPayload = {
+    emailType: (raw.emailType || 'General Inquiry').trim(),
+    subject: (raw.subject || 'Portfolio Inquiry').trim(),
+    senderName: (raw.senderName || '').trim(),
+    senderEmail: (raw.senderEmail || '').trim(),
+    message: (raw.message || '').trim(),
+  };
+
+  const mailtoUrl = buildMailtoUrl(summary);
+
+  if (
+    !summary.senderName ||
+    !summary.senderEmail ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(summary.senderEmail) ||
+    !summary.message
+  ) {
+    return {
+      sent: false,
+      error: 'Valid senderName, senderEmail, and message are required.',
+      recipient: KAMRUL_TARGET_EMAIL,
+      mailtoUrl,
+      summary,
+    };
+  }
+
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass = process.env.SMTP_PASS?.trim();
+  const smtpHost = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
+  const smtpPort = Number(process.env.SMTP_PORT) || 465;
+
+  if (!smtpUser || !smtpPass) {
+    return {
+      sent: false,
+      needsSmtpSetup: true,
+      error: 'SMTP credentials (SMTP_USER / SMTP_PASS) are not configured on the server.',
+      recipient: KAMRUL_TARGET_EMAIL,
+      mailtoUrl,
+      summary,
+    };
+  }
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: {
+        user: smtpUser,
+        pass: smtpPass,
+      },
+    });
+
+    await transporter.sendMail({
+      from: `"Portfolio AI Agent" <${smtpUser}>`,
+      to: KAMRUL_TARGET_EMAIL,
+      replyTo: `"${summary.senderName}" <${summary.senderEmail}>`,
+      subject: `[Portfolio · ${summary.emailType}] ${summary.subject}`,
+      text: [
+        `New inquiry forwarded by Kamrul's Portfolio AI Agent`,
+        ``,
+        `Type: ${summary.emailType}`,
+        `Subject: ${summary.subject}`,
+        `Sender Name: ${summary.senderName}`,
+        `Sender Email: ${summary.senderEmail}`,
+        ``,
+        `Message:`,
+        summary.message,
+      ].join('\n'),
+      html: `
+        <div style="font-family: sans-serif; line-height: 1.6; color: #111827;">
+          <h2 style="margin-bottom: 12px;">New Portfolio Inquiry</h2>
+          <p><strong>Type:</strong> ${escapeHtml(summary.emailType)}</p>
+          <p><strong>Subject:</strong> ${escapeHtml(summary.subject)}</p>
+          <p><strong>From:</strong> ${escapeHtml(summary.senderName)} (${escapeHtml(summary.senderEmail)})</p>
+          <hr style="margin: 16px 0; border: none; border-top: 1px solid #e5e7eb;" />
+          <p style="white-space: pre-wrap;">${escapeHtml(summary.message)}</p>
+        </div>
+      `,
+    });
+
+    return {
+      sent: true,
+      recipient: KAMRUL_TARGET_EMAIL,
+      mailtoUrl,
+      summary,
+    };
+  } catch (err) {
+    const errMsg = err instanceof Error ? err.message : 'SMTP delivery failed.';
+    console.error('[sendPortfolioEmail] SMTP error:', err);
+    return {
+      sent: false,
+      error: errMsg,
+      recipient: KAMRUL_TARGET_EMAIL,
+      mailtoUrl,
+      summary,
+    };
+  }
+}
+
+const CHAT_EMAIL_TOOLS = [
+  {
+    type: 'function' as const,
+    name: 'sendEmailToKamrul',
+    description:
+      'Send an email directly to Kamrul Hasan (kamrulhasan232535@gmail.com). ONLY call this after collecting all 5 fields from the visitor: emailType, subject, senderName, senderEmail, and message.',
+    parameters: {
+      type: 'object',
+      properties: {
+        emailType: {
+          type: 'string',
+          description:
+            'Kind or purpose of the email (e.g., Job Opportunity, Freelance Project, Collaboration, Security Inquiry, General Question).',
+        },
+        subject: {
+          type: 'string',
+          description: 'Clear subject line / topic for the email.',
+        },
+        senderName: {
+          type: 'string',
+          description: 'Full name of the person sending the email.',
+        },
+        senderEmail: {
+          type: 'string',
+          description: 'Valid email address of the sender so Kamrul can reply.',
+        },
+        message: {
+          type: 'string',
+          description: 'Complete message body to deliver to Kamrul.',
+        },
+      },
+      required: ['emailType', 'subject', 'senderName', 'senderEmail', 'message'],
+    },
+  },
+];
+
+const LIVE_EMAIL_DECLARATION: FunctionDeclaration = {
+  name: 'sendEmailToKamrul',
+  description:
+    'Send an email directly to Kamrul Hasan (kamrulhasan232535@gmail.com) after collecting emailType, subject, senderName, senderEmail, and message from the user.',
+  parameters: {
+    type: Type.OBJECT,
+    properties: {
+      emailType: { type: Type.STRING, description: 'Kind/purpose of email' },
+      subject: { type: Type.STRING, description: 'Email subject or topic' },
+      senderName: { type: Type.STRING, description: 'Sender full name' },
+      senderEmail: { type: Type.STRING, description: 'Sender valid email address' },
+      message: { type: Type.STRING, description: 'Email message body' },
+    },
+    required: ['emailType', 'subject', 'senderName', 'senderEmail', 'message'],
+  },
+};
+
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '2mb' }));
 
   // Health check
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, hasKey: Boolean(process.env.GEMINI_API_KEY) });
+    res.json({
+      ok: true,
+      hasKey: Boolean(process.env.GEMINI_API_KEY),
+      emailConfigured: Boolean(process.env.SMTP_USER && process.env.SMTP_PASS),
+    });
   });
 
   // Streaming text chat via Gemini Interactions API (stateless history replay for clean zero-TTL reliability)
@@ -79,22 +279,70 @@ async function startServer() {
     res.setHeader('Cache-Control', 'no-cache, no-transform');
     res.setHeader('Connection', 'keep-alive');
 
+    const systemInstruction = buildAgentSystemInstruction(language);
+    const turnInput = [
+      ...formattedHistory,
+      { type: 'user_input' as const, content: [{ type: 'text' as const, text: message.trim() }] },
+    ];
+
     try {
-      const stream = await ai.interactions.create({
+      const interaction1 = await ai.interactions.create({
         model: 'gemini-helium',
-        input: [
-          ...formattedHistory,
-          { type: 'user_input', content: [{ type: 'text', text: message.trim() }] },
-        ],
-        system_instruction: buildAgentSystemInstruction(language),
+        input: turnInput,
+        system_instruction: systemInstruction,
+        tools: CHAT_EMAIL_TOOLS,
         generation_config: { thinking_level: 'low' },
-        stream: true,
         store: false,
       });
 
-      for await (const event of stream) {
-        if (event.event_type === 'step.delta' && event.delta.type === 'text' && event.delta.text) {
-          res.write(`data: ${JSON.stringify({ delta: event.delta.text })}\n\n`);
+      const functionCalls = (interaction1.steps ?? []).filter(
+        (step): step is Extract<typeof step, { type: 'function_call' }> =>
+          step.type === 'function_call'
+      );
+
+      if (functionCalls.length > 0) {
+        const resultSteps = await Promise.all(
+          functionCalls.map(async (call) => {
+            if (call.name === 'sendEmailToKamrul') {
+              const emailResult = await sendPortfolioEmail(
+                (call.arguments ?? {}) as Partial<EmailPayload>
+              );
+              res.write(`data: ${JSON.stringify({ emailStatus: emailResult })}\n\n`);
+              return {
+                type: 'function_result' as const,
+                call_id: call.id,
+                name: call.name,
+                result: JSON.stringify(emailResult),
+              };
+            }
+            return {
+              type: 'function_result' as const,
+              call_id: call.id,
+              name: call.name,
+              result: JSON.stringify({ error: `Unhandled tool: ${call.name}` }),
+            };
+          })
+        );
+
+        const stream2 = await ai.interactions.create({
+          model: 'gemini-helium',
+          input: [...turnInput, ...(interaction1.steps ?? []), ...resultSteps],
+          system_instruction: systemInstruction,
+          tools: CHAT_EMAIL_TOOLS,
+          generation_config: { thinking_level: 'low' },
+          stream: true,
+          store: false,
+        });
+
+        for await (const event of stream2) {
+          if (event.event_type === 'step.delta' && event.delta.type === 'text' && event.delta.text) {
+            res.write(`data: ${JSON.stringify({ delta: event.delta.text })}\n\n`);
+          }
+        }
+      } else {
+        const replyText = interaction1.output_text ?? '';
+        if (replyText) {
+          res.write(`data: ${JSON.stringify({ delta: replyText })}\n\n`);
         }
       }
 
@@ -159,7 +407,7 @@ async function startServer() {
   });
 
   // Contact inquiry submission handler
-  app.post('/api/contact', (req, res) => {
+  app.post('/api/contact', async (req, res) => {
     const { name, email, message } = req.body as {
       name?: string;
       email?: string;
@@ -171,10 +419,21 @@ async function startServer() {
       return;
     }
 
+    const emailResult = await sendPortfolioEmail({
+      emailType: 'Portfolio Contact Form',
+      subject: `Direct Portfolio Inquiry from ${name.trim()}`,
+      senderName: name.trim(),
+      senderEmail: email.trim(),
+      message: message.trim(),
+    });
+
     res.json({
       ok: true,
+      sent: emailResult.sent,
+      needsSmtpSetup: emailResult.needsSmtpSetup,
+      mailtoUrl: emailResult.mailtoUrl,
       receivedAt: new Date().toISOString(),
-      recipient: 'kamrulhasan232535@gmail.com',
+      recipient: KAMRUL_TARGET_EMAIL,
     });
   });
 
@@ -246,14 +505,35 @@ async function startServer() {
           speechConfig: {
             voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Charon' } },
           },
+          tools: [{ functionDeclarations: [LIVE_EMAIL_DECLARATION] }],
           systemInstruction: buildAgentSystemInstruction(initialLanguage),
         },
         callbacks: {
           onopen: () => {
             notifyConnected();
           },
-          onmessage: (message: LiveServerMessage) => {
+          onmessage: async (message: LiveServerMessage) => {
             if (clientWs.readyState !== WebSocket.OPEN) return;
+
+            for (const call of message.toolCall?.functionCalls ?? []) {
+              if (call.name === 'sendEmailToKamrul') {
+                const emailResult = await sendPortfolioEmail(
+                  (call.args ?? {}) as Partial<EmailPayload>
+                );
+                if (clientWs.readyState === WebSocket.OPEN) {
+                  clientWs.send(JSON.stringify({ emailStatus: emailResult }));
+                }
+                liveSession?.sendToolResponse({
+                  functionResponses: [
+                    {
+                      id: call.id,
+                      name: call.name,
+                      response: emailResult as unknown as Record<string, unknown>,
+                    },
+                  ],
+                });
+              }
+            }
 
             const content = message.serverContent;
             if (content?.inputTranscription?.text) {

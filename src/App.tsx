@@ -87,13 +87,20 @@ export default function App() {
           message: contactMessage,
         }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json()) as {
+        ok?: boolean;
+        sent?: boolean;
+        mailtoUrl?: string;
+        error?: string;
+      };
       if (!res.ok || !data.ok) {
         throw new Error(data.error || 'Could not send message.');
       }
       setContactResult({
         type: 'success',
-        text: 'Message recorded. You can also reach Kamrul directly at kamrulhasan232535@gmail.com.',
+        text: data.sent
+          ? 'Email delivered directly to Kamrul at kamrulhasan232535@gmail.com.'
+          : 'Message prepared. Please reach Kamrul directly at kamrulhasan232535@gmail.com (SMTP credentials are not configured on this server yet).',
       });
       setContactName('');
       setContactEmail('');

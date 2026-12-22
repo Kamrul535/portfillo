@@ -81,6 +81,21 @@ function buildMailtoUrl(payload: EmailPayload): string {
   return `mailto:${KAMRUL_TARGET_EMAIL}?subject=${subject}&body=${body}`;
 }
 
+function parseSenderAddress(rawFrom: string | undefined, fallbackEmail: string): { name: string; email: string } {
+  const trimmed = rawFrom?.trim();
+  if (!trimmed) {
+    return { name: 'Portfolio AI Agent', email: fallbackEmail };
+  }
+  const match = trimmed.match(/^(?:"?([^"<]+)"?\s*)?<([^>]+)>$/);
+  if (match) {
+    return {
+      name: (match[1] || 'Portfolio AI Agent').trim(),
+      email: match[2].trim(),
+    };
+  }
+  return { name: 'Portfolio AI Agent', email: trimmed };
+}
+
 async function sendPortfolioEmail(raw: Partial<EmailPayload>): Promise<EmailDispatchResult> {
   const summary: EmailPayload = {
     emailType: (raw.emailType || 'General Inquiry').trim(),
@@ -107,16 +122,97 @@ async function sendPortfolioEmail(raw: Partial<EmailPayload>): Promise<EmailDisp
     };
   }
 
-  const smtpUser = process.env.SMTP_USER?.trim();
-  const smtpPass = process.env.SMTP_PASS?.trim();
-  const smtpHost = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
-  const smtpPort = Number(process.env.SMTP_PORT) || 465;
+  const emailSubject = `[Portfolio · ${summary.emailType}] ${summary.subject}`;
+  const textBody = [
+    `New inquiry forwarded by Kamrul's Portfolio AI Agent`,
+    ``,
+    `Type: ${summary.emailType}`,
+    `Subject: ${summary.subject}`,
+    `Sender Name: ${summary.senderName}`,
+    `Sender Email: ${summary.senderEmail}`,
+    ``,
+    `Message:`,
+    summary.message,
+  ].join('\n');
+  const htmlBody = `
+    <div style="font-family: sans-serif; line-height: 1.6; color: #111827;">
+      <h2 style="margin-bottom: 12px;">New Portfolio Inquiry</h2>
+      <p><strong>Type:</strong> ${escapeHtml(summary.emailType)}</p>
+      <p><strong>Subject:</strong> ${escapeHtml(summary.subject)}</p>
+      <p><strong>From:</strong> ${escapeHtml(summary.senderName)} (${escapeHtml(summary.senderEmail)})</p>
+      <hr style="margin: 16px 0; border: none; border-top: 1px solid #e5e7eb;" />
+      <p style="white-space: pre-wrap;">${escapeHtml(summary.message)}</p>
+    </div>
+  `;
 
+  const brevoApiKey = process.env.BREVO_API_KEY?.trim();
+  const smtpUser = (process.env.EMAIL_HOST_USER || process.env.SMTP_USER)?.trim();
+  const smtpPass = (process.env.EMAIL_HOST_PASSWORD || process.env.SMTP_PASS)?.trim();
+  const smtpHost = (process.env.EMAIL_HOST || process.env.SMTP_HOST)?.trim() || 'smtp.gmail.com';
+  const smtpPort = Number(process.env.EMAIL_PORT || process.env.SMTP_PORT) || 587;
+  const useTls = String(process.env.EMAIL_USE_TLS ?? 'true').toLowerCase() === 'true';
+  const defaultFrom = process.env.DEFAULT_FROM_EMAIL?.trim();
+  const sender = parseSenderAddress(defaultFrom, smtpUser || KAMRUL_TARGET_EMAIL);
+
+  // 1. Prefer Brevo HTTPS API when BREVO_API_KEY is available (works cleanly on Render Free without SMTP port blocks)
+  if (brevoApiKey) {
+    try {
+      const brevoRes = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          accept: 'application/json',
+          'api-key': brevoApiKey,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          sender,
+          to: [{ email: KAMRUL_TARGET_EMAIL, name: 'Kamrul Hasan' }],
+          replyTo: { email: summary.senderEmail, name: summary.senderName },
+          subject: emailSubject,
+          textContent: textBody,
+          htmlContent: htmlBody,
+        }),
+      });
+
+      if (brevoRes.ok) {
+        return {
+          sent: true,
+          recipient: KAMRUL_TARGET_EMAIL,
+          mailtoUrl,
+          summary,
+        };
+      }
+      const errText = await brevoRes.text().catch(() => '');
+      console.error('[sendPortfolioEmail] Brevo API error:', brevoRes.status, errText);
+      if (!smtpUser || !smtpPass) {
+        return {
+          sent: false,
+          error: `Brevo API error (${brevoRes.status})`,
+          recipient: KAMRUL_TARGET_EMAIL,
+          mailtoUrl,
+          summary,
+        };
+      }
+    } catch (err) {
+      console.error('[sendPortfolioEmail] Brevo fetch failed:', err);
+      if (!smtpUser || !smtpPass) {
+        return {
+          sent: false,
+          error: err instanceof Error ? err.message : 'Brevo API request failed.',
+          recipient: KAMRUL_TARGET_EMAIL,
+          mailtoUrl,
+          summary,
+        };
+      }
+    }
+  }
+
+  // 2. Fallback to SMTP (EMAIL_HOST_* or SMTP_*)
   if (!smtpUser || !smtpPass) {
     return {
       sent: false,
       needsSmtpSetup: true,
-      error: 'SMTP credentials (SMTP_USER / SMTP_PASS) are not configured on the server.',
+      error: 'Email credentials (BREVO_API_KEY or EMAIL_HOST_USER / EMAIL_HOST_PASSWORD) are not configured on the server.',
       recipient: KAMRUL_TARGET_EMAIL,
       mailtoUrl,
       summary,
@@ -128,6 +224,7 @@ async function sendPortfolioEmail(raw: Partial<EmailPayload>): Promise<EmailDisp
       host: smtpHost,
       port: smtpPort,
       secure: smtpPort === 465,
+      requireTLS: smtpPort !== 465 && useTls,
       auth: {
         user: smtpUser,
         pass: smtpPass,
@@ -135,31 +232,12 @@ async function sendPortfolioEmail(raw: Partial<EmailPayload>): Promise<EmailDisp
     });
 
     await transporter.sendMail({
-      from: `"Portfolio AI Agent" <${smtpUser}>`,
+      from: defaultFrom || `"Portfolio AI Agent" <${smtpUser}>`,
       to: KAMRUL_TARGET_EMAIL,
       replyTo: `"${summary.senderName}" <${summary.senderEmail}>`,
-      subject: `[Portfolio · ${summary.emailType}] ${summary.subject}`,
-      text: [
-        `New inquiry forwarded by Kamrul's Portfolio AI Agent`,
-        ``,
-        `Type: ${summary.emailType}`,
-        `Subject: ${summary.subject}`,
-        `Sender Name: ${summary.senderName}`,
-        `Sender Email: ${summary.senderEmail}`,
-        ``,
-        `Message:`,
-        summary.message,
-      ].join('\n'),
-      html: `
-        <div style="font-family: sans-serif; line-height: 1.6; color: #111827;">
-          <h2 style="margin-bottom: 12px;">New Portfolio Inquiry</h2>
-          <p><strong>Type:</strong> ${escapeHtml(summary.emailType)}</p>
-          <p><strong>Subject:</strong> ${escapeHtml(summary.subject)}</p>
-          <p><strong>From:</strong> ${escapeHtml(summary.senderName)} (${escapeHtml(summary.senderEmail)})</p>
-          <hr style="margin: 16px 0; border: none; border-top: 1px solid #e5e7eb;" />
-          <p style="white-space: pre-wrap;">${escapeHtml(summary.message)}</p>
-        </div>
-      `,
+      subject: emailSubject,
+      text: textBody,
+      html: htmlBody,
     });
 
     return {
@@ -240,10 +318,16 @@ async function startServer() {
 
   // Health check
   app.get('/api/health', (_req, res) => {
+    const hasBrevo = Boolean(process.env.BREVO_API_KEY?.trim());
+    const hasSmtp = Boolean(
+      (process.env.EMAIL_HOST_USER || process.env.SMTP_USER) &&
+        (process.env.EMAIL_HOST_PASSWORD || process.env.SMTP_PASS)
+    );
     res.json({
       ok: true,
       hasKey: Boolean(process.env.GEMINI_API_KEY),
-      emailConfigured: Boolean(process.env.SMTP_USER && process.env.SMTP_PASS),
+      emailConfigured: hasBrevo || hasSmtp,
+      emailProvider: hasBrevo ? 'brevo' : hasSmtp ? 'smtp' : 'none',
     });
   });
 

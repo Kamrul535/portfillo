@@ -153,6 +153,8 @@ async function sendPortfolioEmail(raw: Partial<EmailPayload>): Promise<EmailDisp
   const defaultFrom = process.env.DEFAULT_FROM_EMAIL?.trim();
   const sender = parseSenderAddress(defaultFrom, smtpUser || KAMRUL_TARGET_EMAIL);
 
+  let brevoFailure: string | null = null;
+
   // 1. Prefer Brevo HTTPS API when BREVO_API_KEY is available (works cleanly on Render Free without SMTP port blocks)
   if (brevoApiKey) {
     try {
@@ -183,10 +185,21 @@ async function sendPortfolioEmail(raw: Partial<EmailPayload>): Promise<EmailDisp
       }
       const errText = await brevoRes.text().catch(() => '');
       console.error('[sendPortfolioEmail] Brevo API error:', brevoRes.status, errText);
+      const keyHint = brevoApiKey.startsWith('xsmtpsib-')
+        ? ' (use Brevo v3 API key starting with xkeysib-, not SMTP key)'
+        : '';
+      let parsedMsg = '';
+      try {
+        const parsed = JSON.parse(errText) as { message?: string };
+        if (parsed?.message) parsedMsg = `: ${parsed.message}`;
+      } catch {
+        // ignore JSON parse error
+      }
+      brevoFailure = `Brevo API error (${brevoRes.status})${parsedMsg}${keyHint}`;
       if (!smtpUser || !smtpPass) {
         return {
           sent: false,
-          error: `Brevo API error (${brevoRes.status})`,
+          error: brevoFailure,
           recipient: KAMRUL_TARGET_EMAIL,
           mailtoUrl,
           summary,
@@ -194,10 +207,11 @@ async function sendPortfolioEmail(raw: Partial<EmailPayload>): Promise<EmailDisp
       }
     } catch (err) {
       console.error('[sendPortfolioEmail] Brevo fetch failed:', err);
+      brevoFailure = err instanceof Error ? err.message : 'Brevo API request failed.';
       if (!smtpUser || !smtpPass) {
         return {
           sent: false,
-          error: err instanceof Error ? err.message : 'Brevo API request failed.',
+          error: brevoFailure,
           recipient: KAMRUL_TARGET_EMAIL,
           mailtoUrl,
           summary,
@@ -258,7 +272,7 @@ async function sendPortfolioEmail(raw: Partial<EmailPayload>): Promise<EmailDisp
     console.error('[sendPortfolioEmail] SMTP error:', err);
     return {
       sent: false,
-      error: errMsg,
+      error: brevoFailure ? `${brevoFailure} | SMTP: ${errMsg}` : errMsg,
       recipient: KAMRUL_TARGET_EMAIL,
       mailtoUrl,
       summary,

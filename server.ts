@@ -258,7 +258,127 @@ async function sendPortfolioEmail(raw: Partial<EmailPayload>): Promise<EmailDisp
   }
 }
 
-const CHAT_EMAIL_TOOLS = [
+interface WhatsAppPayload {
+  topic: string;
+  senderName: string;
+  senderContact: string;
+  message: string;
+}
+
+interface WhatsAppDispatchResult {
+  sent: boolean;
+  needsWhatsAppApiSetup?: boolean;
+  error?: string;
+  recipient: string;
+  whatsappUrl: string;
+  summary: WhatsAppPayload;
+}
+
+const KAMRUL_WHATSAPP_NUMBER = (process.env.WHATSAPP_RECIPIENT_NUMBER || '8801816008035').replace(/\D/g, '') || '8801816008035';
+
+function buildWhatsAppUrl(payload: WhatsAppPayload): string {
+  const formattedText = [
+    `Hello Kamrul,`,
+    ``,
+    `Topic: ${payload.topic}`,
+    `From: ${payload.senderName} (${payload.senderContact})`,
+    ``,
+    payload.message,
+  ].join('\n');
+  return `https://wa.me/${KAMRUL_WHATSAPP_NUMBER}?text=${encodeURIComponent(formattedText)}`;
+}
+
+async function sendPortfolioWhatsApp(raw: Partial<WhatsAppPayload>): Promise<WhatsAppDispatchResult> {
+  const summary: WhatsAppPayload = {
+    topic: (raw.topic || 'Portfolio Inquiry').trim(),
+    senderName: (raw.senderName || '').trim(),
+    senderContact: (raw.senderContact || '').trim(),
+    message: (raw.message || '').trim(),
+  };
+
+  const whatsappUrl = buildWhatsAppUrl(summary);
+  const displayRecipient = `+${KAMRUL_WHATSAPP_NUMBER}`;
+
+  if (!summary.senderName || !summary.senderContact || !summary.message) {
+    return {
+      sent: false,
+      error: 'senderName, senderContact, and message are required.',
+      recipient: displayRecipient,
+      whatsappUrl,
+      summary,
+    };
+  }
+
+  const waToken = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
+  const waPhoneId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+
+  if (!waToken || !waPhoneId) {
+    return {
+      sent: false,
+      needsWhatsAppApiSetup: true,
+      recipient: displayRecipient,
+      whatsappUrl,
+      summary,
+    };
+  }
+
+  try {
+    const graphRes = await fetch(
+      `https://graph.facebook.com/v21.0/${encodeURIComponent(waPhoneId)}/messages`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${waToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messaging_product: 'whatsapp',
+          to: KAMRUL_WHATSAPP_NUMBER,
+          type: 'text',
+          text: {
+            body: [
+              `New Portfolio WhatsApp Inquiry`,
+              `Topic: ${summary.topic}`,
+              `From: ${summary.senderName} (${summary.senderContact})`,
+              ``,
+              summary.message,
+            ].join('\n'),
+          },
+        }),
+      }
+    );
+
+    if (graphRes.ok) {
+      return {
+        sent: true,
+        recipient: displayRecipient,
+        whatsappUrl,
+        summary,
+      };
+    }
+
+    const errText = await graphRes.text().catch(() => '');
+    console.error('[sendPortfolioWhatsApp] Graph API error:', graphRes.status, errText);
+    return {
+      sent: false,
+      error: `WhatsApp API error (${graphRes.status})`,
+      recipient: displayRecipient,
+      whatsappUrl,
+      summary,
+    };
+  } catch (err) {
+    console.error('[sendPortfolioWhatsApp] Request error:', err);
+    return {
+      sent: false,
+      error: err instanceof Error ? err.message : 'WhatsApp delivery failed.',
+      recipient: displayRecipient,
+      whatsappUrl,
+      summary,
+    };
+  }
+}
+
+const CHAT_AGENT_TOOLS = [
   {
     type: 'function' as const,
     name: 'sendEmailToKamrul',
@@ -292,6 +412,34 @@ const CHAT_EMAIL_TOOLS = [
       required: ['emailType', 'subject', 'senderName', 'senderEmail', 'message'],
     },
   },
+  {
+    type: 'function' as const,
+    name: 'sendWhatsAppToKamrul',
+    description:
+      'Prepare or send a WhatsApp message to Kamrul Hasan (+880 1816008035). ONLY call this after collecting all 4 fields from the visitor: topic, senderName, senderContact, and message.',
+    parameters: {
+      type: 'object',
+      properties: {
+        topic: {
+          type: 'string',
+          description: 'Topic or purpose of the WhatsApp message (e.g., Job Opportunity, Project Inquiry, Quick Chat).',
+        },
+        senderName: {
+          type: 'string',
+          description: 'Full name of the person messaging Kamrul.',
+        },
+        senderContact: {
+          type: 'string',
+          description: 'Sender phone/WhatsApp number or email address so Kamrul can reply.',
+        },
+        message: {
+          type: 'string',
+          description: 'The WhatsApp message content to send to Kamrul.',
+        },
+      },
+      required: ['topic', 'senderName', 'senderContact', 'message'],
+    },
+  },
 ];
 
 const LIVE_EMAIL_DECLARATION: FunctionDeclaration = {
@@ -311,6 +459,22 @@ const LIVE_EMAIL_DECLARATION: FunctionDeclaration = {
   },
 };
 
+const LIVE_WHATSAPP_DECLARATION: FunctionDeclaration = {
+  name: 'sendWhatsAppToKamrul',
+  description:
+    'Send or prepare a WhatsApp message to Kamrul Hasan (+880 1816008035) after collecting topic, senderName, senderContact, and message from the user.',
+  parameters: {
+    type: Type.OBJECT,
+    properties: {
+      topic: { type: Type.STRING, description: 'Topic or purpose of the WhatsApp message' },
+      senderName: { type: Type.STRING, description: 'Sender full name' },
+      senderContact: { type: Type.STRING, description: 'Sender phone/WhatsApp number or email' },
+      message: { type: Type.STRING, description: 'WhatsApp message body' },
+    },
+    required: ['topic', 'senderName', 'senderContact', 'message'],
+  },
+};
+
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '2mb' }));
@@ -322,11 +486,15 @@ async function startServer() {
       (process.env.EMAIL_HOST_USER || process.env.SMTP_USER) &&
         (process.env.EMAIL_HOST_PASSWORD || process.env.SMTP_PASS)
     );
+    const hasWhatsapp = Boolean(
+      process.env.WHATSAPP_ACCESS_TOKEN?.trim() && process.env.WHATSAPP_PHONE_NUMBER_ID?.trim()
+    );
     res.json({
       ok: true,
       hasKey: Boolean(process.env.GEMINI_API_KEY),
       emailConfigured: hasBrevo || hasSmtp,
       emailProvider: hasBrevo ? 'brevo' : hasSmtp ? 'smtp' : 'none',
+      whatsappConfigured: hasWhatsapp,
     });
   });
 
@@ -373,7 +541,7 @@ async function startServer() {
         model: 'gemini-helium',
         input: turnInput,
         system_instruction: systemInstruction,
-        tools: CHAT_EMAIL_TOOLS,
+        tools: CHAT_AGENT_TOOLS,
         generation_config: { thinking_level: 'low' },
         store: false,
       });
@@ -398,6 +566,18 @@ async function startServer() {
                 result: JSON.stringify(emailResult),
               };
             }
+            if (call.name === 'sendWhatsAppToKamrul') {
+              const waResult = await sendPortfolioWhatsApp(
+                (call.arguments ?? {}) as Partial<WhatsAppPayload>
+              );
+              res.write(`data: ${JSON.stringify({ whatsappStatus: waResult })}\n\n`);
+              return {
+                type: 'function_result' as const,
+                call_id: call.id,
+                name: call.name,
+                result: JSON.stringify(waResult),
+              };
+            }
             return {
               type: 'function_result' as const,
               call_id: call.id,
@@ -411,7 +591,7 @@ async function startServer() {
           model: 'gemini-helium',
           input: [...turnInput, ...(interaction1.steps ?? []), ...resultSteps],
           system_instruction: systemInstruction,
-          tools: CHAT_EMAIL_TOOLS,
+          tools: CHAT_AGENT_TOOLS,
           generation_config: { thinking_level: 'low' },
           stream: true,
           store: false,
@@ -588,7 +768,7 @@ async function startServer() {
           speechConfig: {
             voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Charon' } },
           },
-          tools: [{ functionDeclarations: [LIVE_EMAIL_DECLARATION] }],
+          tools: [{ functionDeclarations: [LIVE_EMAIL_DECLARATION, LIVE_WHATSAPP_DECLARATION] }],
           systemInstruction: buildAgentSystemInstruction(initialLanguage),
         },
         callbacks: {
@@ -612,6 +792,22 @@ async function startServer() {
                       id: call.id,
                       name: call.name,
                       response: emailResult as unknown as Record<string, unknown>,
+                    },
+                  ],
+                });
+              } else if (call.name === 'sendWhatsAppToKamrul') {
+                const waResult = await sendPortfolioWhatsApp(
+                  (call.args ?? {}) as Partial<WhatsAppPayload>
+                );
+                if (clientWs.readyState === WebSocket.OPEN) {
+                  clientWs.send(JSON.stringify({ whatsappStatus: waResult }));
+                }
+                liveSession?.sendToolResponse({
+                  functionResponses: [
+                    {
+                      id: call.id,
+                      name: call.name,
+                      response: waResult as unknown as Record<string, unknown>,
                     },
                   ],
                 });

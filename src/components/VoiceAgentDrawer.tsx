@@ -5,6 +5,7 @@ import {
   ExternalLink,
   Loader2,
   Mail,
+  MessageCircle,
   Mic,
   MicOff,
   PhoneOff,
@@ -30,12 +31,27 @@ export interface EmailStatusPayload {
   };
 }
 
+export interface WhatsAppStatusPayload {
+  sent: boolean;
+  needsWhatsAppApiSetup?: boolean;
+  error?: string;
+  recipient: string;
+  whatsappUrl: string;
+  summary: {
+    topic: string;
+    senderName: string;
+    senderContact: string;
+    message: string;
+  };
+}
+
 export interface AgentMessage {
   id: string;
   role: 'user' | 'assistant';
   text: string;
   source: 'chat' | 'voice';
   emailStatus?: EmailStatusPayload;
+  whatsappStatus?: WhatsAppStatusPayload;
 }
 
 interface VoiceAgentDrawerProps {
@@ -50,7 +66,7 @@ const STARTER_PROMPTS = [
   'Tell me about Kamrul’s Python & Next.js work',
   'কামরুলের Softdro অভিজ্ঞতা ও প্রজেক্ট সম্পর্কে বলো',
   'I want to send an email to Kamrul',
-  'আমি কামরুলকে একটি ইমেইল পাঠাতে চাই',
+  'আমি কামরুলকে WhatsApp মেসেজ পাঠাতে চাই',
 ];
 
 type AgentLanguage = 'auto' | 'en' | 'bn';
@@ -373,6 +389,7 @@ export const VoiceAgentDrawer: React.FC<VoiceAgentDrawerProps> = ({
             inputTranscript?: string;
             outputTranscript?: string;
             emailStatus?: EmailStatusPayload;
+            whatsappStatus?: WhatsAppStatusPayload;
             interrupted?: boolean;
             turnComplete?: boolean;
             error?: string;
@@ -398,6 +415,21 @@ export const VoiceAgentDrawer: React.FC<VoiceAgentDrawerProps> = ({
                   ? `Email sent to ${emailStatus.recipient}`
                   : `Email draft prepared for ${emailStatus.recipient}`,
                 emailStatus,
+              },
+            ]);
+          }
+          if (data.whatsappStatus) {
+            const whatsappStatus = data.whatsappStatus;
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: `v-wa-${Date.now()}`,
+                role: 'assistant',
+                source: 'voice',
+                text: whatsappStatus.sent
+                  ? `WhatsApp message sent to ${whatsappStatus.recipient}`
+                  : `WhatsApp message ready for ${whatsappStatus.recipient}`,
+                whatsappStatus,
               },
             ]);
           }
@@ -567,6 +599,7 @@ export const VoiceAgentDrawer: React.FC<VoiceAgentDrawerProps> = ({
             const payload = JSON.parse(dataLine.slice(6)) as {
               delta?: string;
               emailStatus?: EmailStatusPayload;
+              whatsappStatus?: WhatsAppStatusPayload;
               error?: string;
               done?: boolean;
             };
@@ -577,6 +610,13 @@ export const VoiceAgentDrawer: React.FC<VoiceAgentDrawerProps> = ({
               setMessages((prev) =>
                 prev.map((m) =>
                   m.id === assistantMsgId ? { ...m, emailStatus: payload.emailStatus } : m
+                )
+              );
+            }
+            if (payload.whatsappStatus) {
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantMsgId ? { ...m, whatsappStatus: payload.whatsappStatus } : m
                 )
               );
             }
@@ -933,6 +973,57 @@ export const VoiceAgentDrawer: React.FC<VoiceAgentDrawerProps> = ({
                               >
                                 <ExternalLink className="h-3 w-3" />
                                 <span>Send via Email App</span>
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {msg.whatsappStatus && (
+                        <div className="mt-3 rounded-xl border border-white/10 bg-[#0B0D12] p-3.5 text-xs space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 font-semibold text-[#F2F4F8]">
+                              {msg.whatsappStatus.sent ? (
+                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                              ) : (
+                                <MessageCircle className="h-3.5 w-3.5 text-emerald-400" />
+                              )}
+                              <span>
+                                {msg.whatsappStatus.sent
+                                  ? 'WhatsApp Message Sent'
+                                  : 'WhatsApp Message Ready'}
+                              </span>
+                            </span>
+                            <span className="font-mono text-[11px] text-[#9CA3AF]">
+                              {msg.whatsappStatus.summary.topic}
+                            </span>
+                          </div>
+
+                          <div className="space-y-1 text-[#CBD5E1]">
+                            <p>
+                              <span className="text-[#9CA3AF]">To: </span>
+                              {msg.whatsappStatus.recipient}
+                            </p>
+                            <p>
+                              <span className="text-[#9CA3AF]">From: </span>
+                              {msg.whatsappStatus.summary.senderName} ({msg.whatsappStatus.summary.senderContact})
+                            </p>
+                            <p className="line-clamp-3">
+                              <span className="text-[#9CA3AF]">Message: </span>
+                              {msg.whatsappStatus.summary.message}
+                            </p>
+                          </div>
+
+                          {!msg.whatsappStatus.sent && (
+                            <div className="pt-1">
+                              <a
+                                href={msg.whatsappStatus.whatsappUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-[#08090C] transition-colors hover:bg-emerald-400"
+                              >
+                                <ExternalLink className="h-3 w-3" />
+                                <span>Open WhatsApp &amp; Send</span>
                               </a>
                             </div>
                           )}

@@ -47,7 +47,7 @@ export const KAMRUL_PROFILE = {
       period: '2025 – 2026',
       location: 'Dhaka, Bangladesh',
       bullets: [
-        'Engineered, deployed, and maintained production-level applications, leading full-stack development for company projects such as softdro.com and crypto/fintech solutions like coinblot.com.',
+        'Engineered, deployed, and maintained production-level applications, leading full-stack development for company projects such as softdro.com and coinblot.com.',
         'Architected robust backend APIs using Symfony (PHP) & Spring Boot, paired with high-performance reactive frontends built with Vue.js and Next.js.',
         'Optimized complex SQL database queries (MySQL/PostgreSQL) and caching strategies, reducing API response times by up to 40% and boosting platform scalability.',
         'Successfully completed a formal 1-year software engineering internship & development program with verified certification.',
@@ -76,13 +76,13 @@ export const KAMRUL_PROFILE = {
     },
     {
       id: 'coinblot',
-      title: 'Coinblot Crypto & Fintech Platform',
+      title: 'Coinblot',
       domain: 'coinblot.com',
       category: 'fintech',
       categoryLabel: 'Fintech & Commerce',
       period: '2025 – 2026',
       summary:
-        'Crypto and fintech web platform engineered with secure data flow, real-time market metrics, and cross-browser stability.',
+        'Web platform engineered with secure data flow, real-time metrics, and cross-browser stability.',
       impact: 'Up to 40% faster API response times via SQL & cache optimization',
       stack: ['Symfony (PHP)', 'Vue.js', 'Next.js', 'REST APIs', 'PostgreSQL', 'Tailwind CSS'],
       highlights: [
@@ -207,13 +207,13 @@ Versatile Full Stack Developer with 1+ year of professional industry experience 
 
 Work Experience:
 - Junior Software Engineer at Softdro Software Service Company (2025 – 2026), Official 1-Year Experience & Intern Certificate.
-  * Engineered, deployed, and maintained production-level applications, leading full-stack development for softdro.com and crypto/fintech platform coinblot.com.
+  * Engineered, deployed, and maintained production-level applications, leading full-stack development for softdro.com and coinblot.com.
   * Architected backend APIs using Symfony (PHP) & Spring Boot, paired with Vue.js and Next.js frontends.
   * Optimized complex MySQL and PostgreSQL SQL queries and caching strategies, reducing API response times by up to 40% and boosting scalability.
 
 Key Projects:
 1. Softdro Official Agency Website (softdro.com) — Symfony (PHP), Vue.js, Next.js, REST APIs, Tailwind CSS, PostgreSQL. Focused on fast load times, dynamic component rendering, and responsive UI.
-2. Coinblot Crypto & Fintech Platform (coinblot.com) — Symfony (PHP), Vue.js, Next.js, REST APIs, PostgreSQL. Contributed to frontend and integration layer, secure data flow, real-time metrics, cross-browser stability.
+2. Coinblot (coinblot.com) — Symfony (PHP), Vue.js, Next.js, REST APIs, PostgreSQL. Contributed to frontend and integration layer, secure data flow, real-time metrics, cross-browser stability.
 3. Feribazar Multi-Vendor E-Commerce Platform (feribazar.com) — Symfony (PHP), Vue.js, MySQL, RESTful APIs, State Management. Multi-vendor inventory tracking, interactive cart management, payment gateway integration, real-time order processing.
 4. Mobile E-Commerce & Pharmacy Management Systems — Flutter, Spring Boot, Next.js, TypeScript, Python, Django, PostgreSQL. Cross-platform Flutter mobile app backed by Spring Boot microservices with dynamic filtering and authentication; plus a full-stack Pharmacy POS & Stock Analytics System with type-safe Next.js modules and Python Django backend logic.
 

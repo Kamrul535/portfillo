@@ -31,6 +31,7 @@ export const KAMRUL_PROFILE = {
   linkedinHandle: 'linkedin.com/in/kamrulhasan',
   photoUrl: '/assets/aistudio/WhatsApp_Image_2026-12-22_at_5.11.53_PM_27200fde.jpeg',
   resumePdfUrl: '/assets/aistudio/Kamrul_Hasan_last_1cc713da.pdf',
+  liveResumeUrl: 'https://resume-lilac-xi-59.vercel.app/',
   summary:
     'Versatile Full Stack Developer with 1+ year of professional industry experience and an official Internship Certificate from Softdro Software Service Company. Proven track record in building high-performance web platforms including softdro.com, coinblot.com, and feribazar.com. Expert in engineering robust web applications and mobile products using Symfony, Vue.js, Spring Boot, Next.js, Django, and Flutter, alongside penetration testing and secure coding standards.',
   metrics: [
@@ -201,6 +202,7 @@ Email: kamrulhasan232535@gmail.com
 Phones: +880 1816008035 / +880 1757375374
 GitHub: github.com/kamrulhasan232535-debug
 LinkedIn: linkedin.com/in/kamrulhasan
+Online Resume: https://resume-lilac-xi-59.vercel.app/
 
 Summary:
 Versatile Full Stack Developer with 1+ year of professional industry experience and an official Internship Certificate from Softdro Software Service Company. Proven track record building high-performance web platforms including softdro.com, coinblot.com, and feribazar.com. Expert in engineering web applications and mobile products using Python, Django, Next.js, Symfony, Vue.js, Spring Boot, and Flutter. Dedicated cybersecurity enthusiast proficient in penetration testing and secure coding standards.

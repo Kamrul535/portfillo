@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   ArrowUpRight,
   CheckCircle2,
-  Download,
   ExternalLink,
   Github,
   Layers,
@@ -180,13 +179,13 @@ export default function App() {
                   </button>
 
                   <a
-                    href={KAMRUL_PROFILE.resumePdfUrl}
+                    href={KAMRUL_PROFILE.liveResumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-2 py-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 hover:text-[#E5A93C] whitespace-nowrap shrink-0"
                   >
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                    <span>Resume PDF</span>
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    <span>Live Resume</span>
                   </a>
                 </div>
               </motion.div>
@@ -676,13 +675,13 @@ export default function App() {
                     <span>Launch Voice AI Agent</span>
                   </button>
                   <a
-                    href={KAMRUL_PROFILE.resumePdfUrl}
+                    href={KAMRUL_PROFILE.liveResumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#101319] px-4 py-2.5 text-xs font-medium text-[#F2F4F8] transition-colors hover:border-[#E5A93C]/50 hover:text-[#E5A93C] whitespace-nowrap shrink-0"
                   >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Download CV</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Live Resume</span>
                   </a>
                 </div>
 
@@ -840,12 +839,12 @@ export default function App() {
                 LinkedIn
               </a>
               <a
-                href={KAMRUL_PROFILE.resumePdfUrl}
+                href={KAMRUL_PROFILE.liveResumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-colors hover:text-[#F2F4F8]"
               >
-                Resume PDF
+                Live Resume
               </a>
             </div>
           </div>

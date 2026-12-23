@@ -25,8 +25,8 @@ export const KAMRUL_PROFILE = {
   location: 'Dhaka, Bangladesh',
   email: 'kamrulhasan232535@gmail.com',
   phones: ['+880 1816008035', '+880 1757375374'],
-  github: 'https://github.com/kamrulhasan232535-debug',
-  githubHandle: 'github.com/kamrulhasan232535-debug',
+  github: 'https://github.com/Kamrul535',
+  githubHandle: 'github.com/Kamrul535',
   linkedin: 'https://linkedin.com/in/kamrulhasan',
   linkedinHandle: 'linkedin.com/in/kamrulhasan',
   photoUrl: '/assets/aistudio/WhatsApp_Image_2026-12-22_at_5.11.53_PM_27200fde.jpeg',
@@ -200,7 +200,7 @@ Role: Full Stack Developer | Software Engineer | Cybersecurity Enthusiast
 Location: Dhaka, Bangladesh
 Email: kamrulhasan232535@gmail.com
 Phones: +880 1816008035 / +880 1757375374
-GitHub: github.com/kamrulhasan232535-debug
+GitHub: github.com/Kamrul535
 LinkedIn: linkedin.com/in/kamrulhasan
 Online Resume: https://resume-lilac-xi-59.vercel.app/
 

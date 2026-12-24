@@ -21,7 +21,7 @@ export interface SkillGroup {
 
 export const KAMRUL_PROFILE = {
   name: 'Kamrul Hasan',
-  headline: 'Full Stack Developer · Software Engineer · Cybersecurity Enthusiast',
+  headline: 'Full Stack Developer · DevOps & Cloud Engineer · Cybersecurity Enthusiast',
   location: 'Dhaka, Bangladesh',
   email: 'kamrulhasan232535@gmail.com',
   phones: ['+880 1816008035', '+880 1757375374'],
@@ -33,7 +33,7 @@ export const KAMRUL_PROFILE = {
   resumePdfUrl: '/assets/aistudio/Kamrul_Hasan_last_1cc713da.pdf',
   liveResumeUrl: 'https://resume-lilac-xi-59.vercel.app/',
   summary:
-    'Versatile Full Stack Developer with 1+ year of professional industry experience and an official Internship Certificate from Softdro Software Service Company. Proven track record in building high-performance web platforms including softdro.com, coinblot.com, and feribazar.com. Expert in engineering robust web applications and mobile products using Symfony, Vue.js, Spring Boot, Next.js, Django, and Flutter, alongside penetration testing and secure coding standards.',
+    'Versatile Full Stack Developer & DevOps Engineer with 1+ year of professional industry experience and an official Internship Certificate from Softdro Software Service Company. Proven track record in building and automating high-performance platforms including softdro.com, coinblot.com, and feribazar.com. Expert across Python (FastAPI & Django), Next.js, Symfony, Spring Boot, and Flutter, alongside Docker, Kubernetes, Terraform, GitHub Actions CI/CD, Prometheus/Grafana/Loki observability, Linux scripting, and OWASP cybersecurity.',
   metrics: [
     { value: '1+ Year', label: 'Softdro Engineering Experience' },
     { value: '40% Faster', label: 'SQL & API Response Optimization' },
@@ -49,7 +49,8 @@ export const KAMRUL_PROFILE = {
       location: 'Dhaka, Bangladesh',
       bullets: [
         'Engineered, deployed, and maintained production-level applications, leading full-stack development for company projects such as softdro.com and coinblot.com.',
-        'Architected robust backend APIs using Symfony (PHP) & Spring Boot, paired with high-performance reactive frontends built with Vue.js and Next.js.',
+        'Architected robust backend APIs using Python (FastAPI & Django), Symfony (PHP), and Spring Boot, paired with high-performance reactive frontends built with Vue.js and Next.js.',
+        'Containerized and automated delivery pipelines using Docker, Kubernetes, Terraform, GitHub Actions CI/CD, and Linux shell scripting, with observability via Prometheus, Grafana, and Loki.',
         'Optimized complex SQL database queries (MySQL/PostgreSQL) and caching strategies, reducing API response times by up to 40% and boosting platform scalability.',
         'Successfully completed a formal 1-year software engineering internship & development program with verified certification.',
       ],
@@ -146,7 +147,7 @@ export const KAMRUL_PROFILE = {
     {
       id: 'backend',
       label: 'Backend & APIs',
-      items: ['Django', 'Spring Boot', 'Symfony', 'Node.js', 'RESTful APIs', 'Microservices', 'GraphQL'],
+      items: ['Python / FastAPI', 'Django', 'Spring Boot', 'Symfony', 'Node.js', 'RESTful APIs', 'Microservices', 'GraphQL'],
     },
     {
       id: 'databases',
@@ -155,8 +156,17 @@ export const KAMRUL_PROFILE = {
     },
     {
       id: 'devops',
-      label: 'Tools & DevOps',
-      items: ['Git', 'Docker', 'Linux (Kali / Ubuntu)', 'Postman', 'PhpStorm', 'IntelliJ IDEA', 'VS Code'],
+      label: 'DevOps, Cloud & Observability',
+      items: [
+        'Docker',
+        'Kubernetes',
+        'Terraform',
+        'GitHub Actions CI/CD',
+        'Prometheus / Grafana / Loki',
+        'Linux Scripting (Bash)',
+        'Linux (Kali / Ubuntu)',
+        'Git',
+      ],
     },
     {
       id: 'security',
@@ -196,7 +206,7 @@ ONLY state facts grounded in Kamrul Hasan's verified resume below. If asked abou
 
 === VERIFIED PROFILE ===
 Name: Kamrul Hasan
-Role: Full Stack Developer | Software Engineer | Cybersecurity Enthusiast
+Role: Full Stack Developer | DevOps & Cloud Engineer | Cybersecurity Enthusiast
 Location: Dhaka, Bangladesh
 Email: kamrulhasan232535@gmail.com
 Phones: +880 1816008035 / +880 1757375374
@@ -205,26 +215,27 @@ LinkedIn: linkedin.com/in/kamrulhasan
 Online Resume: https://resume-lilac-xi-59.vercel.app/
 
 Summary:
-Versatile Full Stack Developer with 1+ year of professional industry experience and an official Internship Certificate from Softdro Software Service Company. Proven track record building high-performance web platforms including softdro.com, coinblot.com, and feribazar.com. Expert in engineering web applications and mobile products using Python, Django, Next.js, Symfony, Vue.js, Spring Boot, and Flutter. Dedicated cybersecurity enthusiast proficient in penetration testing and secure coding standards.
+Versatile Full Stack Developer and DevOps Engineer with 1+ year of professional industry experience and an official Internship Certificate from Softdro Software Service Company. Proven track record building and automating high-performance web platforms including softdro.com, coinblot.com, and feribazar.com. Expert in engineering web applications, APIs, and infrastructure using Python (FastAPI & Django), Next.js, Symfony, Vue.js, Spring Boot, Flutter, Docker, Kubernetes, Terraform, GitHub Actions CI/CD, Prometheus/Grafana/Loki observability, and Linux shell scripting, alongside penetration testing and OWASP secure coding standards.
 
 Work Experience:
 - Junior Software Engineer at Softdro Software Service Company (2025 – 2026), Official 1-Year Experience & Intern Certificate.
   * Engineered, deployed, and maintained production-level applications, leading full-stack development for softdro.com and coinblot.com.
-  * Architected backend APIs using Symfony (PHP) & Spring Boot, paired with Vue.js and Next.js frontends.
+  * Architected backend APIs using Python (FastAPI & Django), Symfony (PHP), and Spring Boot, paired with Vue.js and Next.js frontends.
+  * Containerized and automated deployments using Docker, Kubernetes, Terraform, GitHub Actions CI/CD, and Linux scripting, backed by Prometheus, Grafana, and Loki monitoring.
   * Optimized complex MySQL and PostgreSQL SQL queries and caching strategies, reducing API response times by up to 40% and boosting scalability.
 
 Key Projects:
 1. Softdro Official Agency Website (softdro.com) — Symfony (PHP), Vue.js, Next.js, REST APIs, Tailwind CSS, PostgreSQL. Focused on fast load times, dynamic component rendering, and responsive UI.
 2. Coinblot (coinblot.com) — Symfony (PHP), Vue.js, Next.js, REST APIs, PostgreSQL. Contributed to frontend and integration layer, secure data flow, real-time metrics, cross-browser stability.
 3. Feribazar Multi-Vendor E-Commerce Platform (feribazar.com) — Symfony (PHP), Vue.js, MySQL, RESTful APIs, State Management. Multi-vendor inventory tracking, interactive cart management, payment gateway integration, real-time order processing.
-4. Mobile E-Commerce & Pharmacy Management Systems — Flutter, Spring Boot, Next.js, TypeScript, Python, Django, PostgreSQL. Cross-platform Flutter mobile app backed by Spring Boot microservices with dynamic filtering and authentication; plus a full-stack Pharmacy POS & Stock Analytics System with type-safe Next.js modules and Python Django backend logic.
+4. Mobile E-Commerce & Pharmacy Management Systems — Flutter, Spring Boot, Next.js, TypeScript, Python, Django, FastAPI, PostgreSQL. Cross-platform Flutter mobile app backed by Spring Boot microservices with dynamic filtering and authentication; plus a full-stack Pharmacy POS & Stock Analytics System with type-safe Next.js modules and Python Django/FastAPI backend logic.
 
 Technical Skills:
-- Languages: Java, Python, PHP, TypeScript, JavaScript, Dart, C++, SQL, HTML5, CSS3
+- Languages: Java, Python, PHP, TypeScript, JavaScript, Dart, C++, SQL, Bash, HTML5, CSS3
 - Frontend: Vue.js, Next.js, React, Flutter, Tailwind CSS, Bootstrap, Responsive UI/UX Design
-- Backend: Symfony, Spring Boot, Django, Node.js, RESTful APIs, Microservices, GraphQL
+- Backend: Python / FastAPI, Django, Spring Boot, Symfony, Node.js, RESTful APIs, Microservices, GraphQL
 - Databases: PostgreSQL, MySQL, MongoDB, SQLite, Doctrine ORM, Hibernate
-- Tools & DevOps: Git, Docker, Linux (Kali/Ubuntu), Postman, PhpStorm, IntelliJ IDEA, VS Code
+- DevOps, Cloud & Observability: Docker, Kubernetes, Terraform, GitHub Actions CI/CD, Prometheus, Grafana, Loki, Linux Scripting (Bash), Git, Linux (Kali/Ubuntu)
 - Cybersecurity: Penetration Testing, OWASP Top 10, Network Security, Vulnerability Assessment, TryHackMe
 
 Education & Achievements:

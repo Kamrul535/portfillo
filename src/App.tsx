@@ -29,12 +29,13 @@ const FILTER_OPTIONS: { id: ProjectFilter; label: string }[] = [
 ];
 
 const MARQUEE_ITEMS = [
-  'Python & Django',
-  'Next.js & TypeScript',
-  'Symfony & PHP',
-  'Spring Boot Microservices',
-  'Flutter Mobile',
-  'PostgreSQL & MySQL',
+  'Python & FastAPI',
+  'Docker & Kubernetes',
+  'Terraform & GitHub Actions CI/CD',
+  'Prometheus · Grafana · Loki',
+  'Linux Scripting',
+  'Django & Next.js',
+  'Symfony & Spring Boot',
   'OWASP & Penetration Testing',
   'ICPC Regional 2025',
 ];
@@ -135,26 +136,28 @@ export default function App() {
               >
                 <div className="space-y-6">
                   <p className="text-xs font-mono tracking-wide text-[#9CA3AF]">
-                    Dhaka, Bangladesh · Full Stack Developer &amp; Cybersecurity Enthusiast
+                    Dhaka, Bangladesh · Full Stack Developer, DevOps &amp; Cybersecurity
                   </p>
 
                   <h1
                     style={{ textWrap: 'balance' }}
                     className="font-display text-[clamp(2.35rem,4.4vw,3.75rem)] font-semibold leading-[1.06] tracking-tight text-[#F2F4F8]"
                   >
-                    Engineering resilient full-stack systems &amp; secure web platforms.
+                    Engineering resilient full-stack systems &amp; automated cloud platforms.
                   </h1>
 
                   <p className="max-w-2xl text-base leading-relaxed text-[#CBD5E1] sm:text-[17px]">
                     I’m <span className="font-medium text-[#F2F4F8]">Kamrul Hasan</span>, a Software
                     Engineer with 1+ year of production experience at Softdro Software Service
-                    Company. I architect high-throughput platforms across{' '}
-                    <span className="text-[#F2F4F8]">Python (Django)</span>,{' '}
+                    Company. I architect platforms across{' '}
+                    <span className="text-[#F2F4F8]">Python (FastAPI &amp; Django)</span>,{' '}
                     <span className="text-[#F2F4F8]">Next.js</span>,{' '}
                     <span className="text-[#F2F4F8]">Symfony</span>,{' '}
                     <span className="text-[#F2F4F8]">Spring Boot</span>, and{' '}
-                    <span className="text-[#F2F4F8]">Flutter</span>, reinforced by OWASP-aligned
-                    secure coding and penetration testing.
+                    <span className="text-[#F2F4F8]">Flutter</span> — backed by{' '}
+                    <span className="text-[#F2F4F8]">Docker, Kubernetes, Terraform, GitHub Actions CI/CD</span>,{' '}
+                    <span className="text-[#F2F4F8]">Prometheus/Grafana/Loki</span> observability,{' '}
+                    <span className="text-[#F2F4F8]">Linux scripting</span>, and OWASP security.
                   </p>
                 </div>
 
@@ -543,11 +546,12 @@ export default function App() {
                   style={{ textWrap: 'balance' }}
                   className="font-display text-3xl font-semibold tracking-tight text-[#F2F4F8] sm:text-4xl"
                 >
-                  Full-stack architecture paired with security rigor.
+                  Full-stack, DevOps automation &amp; security rigor.
                 </h2>
                 <p className="text-sm leading-relaxed text-[#9CA3AF] sm:text-base">
-                  Polyglot engineering across Python, TypeScript, Java, PHP, and Dart — backed by
-                  relational database tuning and OWASP vulnerability assessment.
+                  Engineering across Python (FastAPI &amp; Django), TypeScript, Java, PHP, and Dart —
+                  automated with Docker, Kubernetes, Terraform, GitHub Actions CI/CD, Linux scripting,
+                  and Prometheus / Grafana / Loki observability.
                 </p>
               </div>
 

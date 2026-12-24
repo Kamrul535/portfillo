@@ -11,6 +11,10 @@ services:
         value: production
       - key: GEMINI_API_KEY
         sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_WEBHOOK_URL
+        sync: false
       - key: BREVO_API_KEY
         sync: false
       - key: DEFAULT_FROM_EMAIL

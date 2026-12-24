@@ -144,6 +144,8 @@ async function sendPortfolioEmail(raw: Partial<EmailPayload>): Promise<EmailDisp
     </div>
   `;
 
+  const emailWebhookUrl = process.env.EMAIL_WEBHOOK_URL?.trim();
+  const resendApiKey = process.env.RESEND_API_KEY?.trim();
   const brevoApiKey = process.env.BREVO_API_KEY?.trim();
   const smtpUser = (process.env.EMAIL_HOST_USER || process.env.SMTP_USER)?.trim();
   const smtpPass = (process.env.EMAIL_HOST_PASSWORD || process.env.SMTP_PASS)?.trim();
@@ -153,9 +155,98 @@ async function sendPortfolioEmail(raw: Partial<EmailPayload>): Promise<EmailDisp
   const defaultFrom = process.env.DEFAULT_FROM_EMAIL?.trim();
   const sender = parseSenderAddress(defaultFrom, smtpUser || KAMRUL_TARGET_EMAIL);
 
-  let brevoFailure: string | null = null;
+  const priorFailures: string[] = [];
 
-  // 1. Prefer Brevo HTTPS API when BREVO_API_KEY is available (works cleanly on Render Free without SMTP port blocks)
+  // 1. Google Apps Script / HTTPS Email Webhook (100% free, sends directly from your own Gmail over HTTPS 443)
+  if (emailWebhookUrl) {
+    try {
+      const hookRes = await fetch(emailWebhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          to: KAMRUL_TARGET_EMAIL,
+          replyTo: summary.senderEmail,
+          subject: emailSubject,
+          text: textBody,
+          html: htmlBody,
+          emailType: summary.emailType,
+          senderName: summary.senderName,
+          senderEmail: summary.senderEmail,
+          message: summary.message,
+        }),
+      });
+      const hookText = await hookRes.text().catch(() => '');
+      let hookFailedMsg: string | null = null;
+      if (!hookRes.ok) {
+        hookFailedMsg = `Webhook error (${hookRes.status})`;
+      } else if (hookText) {
+        try {
+          const parsed = JSON.parse(hookText) as { ok?: boolean; error?: string };
+          if (parsed.ok === false) {
+            hookFailedMsg = parsed.error || 'Webhook returned ok=false';
+          }
+        } catch {
+          // Non-JSON 200 response from Apps Script is treated as success
+        }
+      }
+      if (!hookFailedMsg) {
+        return {
+          sent: true,
+          recipient: KAMRUL_TARGET_EMAIL,
+          mailtoUrl,
+          summary,
+        };
+      }
+      priorFailures.push(hookFailedMsg);
+    } catch (err) {
+      priorFailures.push(err instanceof Error ? err.message : 'Email webhook failed.');
+    }
+  }
+
+  // 2. Resend HTTPS API (works cleanly on Render Free over HTTPS 443; free tier sends to account owner email without custom domain)
+  if (resendApiKey) {
+    try {
+      const resendFrom =
+        process.env.RESEND_FROM_EMAIL?.trim() || 'Kamrul Portfolio AI <onboarding@resend.dev>';
+      const resendRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: resendFrom,
+          to: [KAMRUL_TARGET_EMAIL],
+          reply_to: summary.senderEmail,
+          subject: emailSubject,
+          text: textBody,
+          html: htmlBody,
+        }),
+      });
+
+      if (resendRes.ok) {
+        return {
+          sent: true,
+          recipient: KAMRUL_TARGET_EMAIL,
+          mailtoUrl,
+          summary,
+        };
+      }
+      const errText = await resendRes.text().catch(() => '');
+      let parsedMsg = '';
+      try {
+        const parsed = JSON.parse(errText) as { message?: string };
+        if (parsed?.message) parsedMsg = `: ${parsed.message}`;
+      } catch {
+        // ignore
+      }
+      priorFailures.push(`Resend API error (${resendRes.status})${parsedMsg}`);
+    } catch (err) {
+      priorFailures.push(err instanceof Error ? err.message : 'Resend API request failed.');
+    }
+  }
+
+  // 3. Brevo HTTPS API (works cleanly on Render Free over HTTPS 443 when API key is enabled)
   if (brevoApiKey) {
     try {
       const brevoRes = await fetch('https://api.brevo.com/v3/smtp/email', {
@@ -195,37 +286,22 @@ async function sendPortfolioEmail(raw: Partial<EmailPayload>): Promise<EmailDisp
       } catch {
         // ignore JSON parse error
       }
-      brevoFailure = `Brevo API error (${brevoRes.status})${parsedMsg}${keyHint}`;
-      if (!smtpUser || !smtpPass) {
-        return {
-          sent: false,
-          error: brevoFailure,
-          recipient: KAMRUL_TARGET_EMAIL,
-          mailtoUrl,
-          summary,
-        };
-      }
+      priorFailures.push(`Brevo API error (${brevoRes.status})${parsedMsg}${keyHint}`);
     } catch (err) {
       console.error('[sendPortfolioEmail] Brevo fetch failed:', err);
-      brevoFailure = err instanceof Error ? err.message : 'Brevo API request failed.';
-      if (!smtpUser || !smtpPass) {
-        return {
-          sent: false,
-          error: brevoFailure,
-          recipient: KAMRUL_TARGET_EMAIL,
-          mailtoUrl,
-          summary,
-        };
-      }
+      priorFailures.push(err instanceof Error ? err.message : 'Brevo API request failed.');
     }
   }
 
-  // 2. Fallback to SMTP (EMAIL_HOST_* or SMTP_*)
+  // 4. Fallback to SMTP (EMAIL_HOST_* or SMTP_*)
   if (!smtpUser || !smtpPass) {
     return {
       sent: false,
-      needsSmtpSetup: true,
-      error: 'Email credentials (BREVO_API_KEY or EMAIL_HOST_USER / EMAIL_HOST_PASSWORD) are not configured on the server.',
+      needsSmtpSetup: priorFailures.length === 0,
+      error:
+        priorFailures.length > 0
+          ? priorFailures.join(' | ')
+          : 'Email credentials (RESEND_API_KEY, EMAIL_WEBHOOK_URL, BREVO_API_KEY, or SMTP) are not configured on the server.',
       recipient: KAMRUL_TARGET_EMAIL,
       mailtoUrl,
       summary,
@@ -272,7 +348,7 @@ async function sendPortfolioEmail(raw: Partial<EmailPayload>): Promise<EmailDisp
     console.error('[sendPortfolioEmail] SMTP error:', err);
     return {
       sent: false,
-      error: brevoFailure ? `${brevoFailure} | SMTP: ${errMsg}` : errMsg,
+      error: priorFailures.length > 0 ? `${priorFailures.join(' | ')} | SMTP: ${errMsg}` : errMsg,
       recipient: KAMRUL_TARGET_EMAIL,
       mailtoUrl,
       summary,
@@ -503,6 +579,8 @@ async function startServer() {
 
   // Health check
   app.get('/api/health', (_req, res) => {
+    const hasWebhook = Boolean(process.env.EMAIL_WEBHOOK_URL?.trim());
+    const hasResend = Boolean(process.env.RESEND_API_KEY?.trim());
     const hasBrevo = Boolean(process.env.BREVO_API_KEY?.trim());
     const hasSmtp = Boolean(
       (process.env.EMAIL_HOST_USER || process.env.SMTP_USER) &&
@@ -514,8 +592,16 @@ async function startServer() {
     res.json({
       ok: true,
       hasKey: Boolean(process.env.GEMINI_API_KEY),
-      emailConfigured: hasBrevo || hasSmtp,
-      emailProvider: hasBrevo ? 'brevo' : hasSmtp ? 'smtp' : 'none',
+      emailConfigured: hasWebhook || hasResend || hasBrevo || hasSmtp,
+      emailProvider: hasWebhook
+        ? 'webhook'
+        : hasResend
+          ? 'resend'
+          : hasBrevo
+            ? 'brevo'
+            : hasSmtp
+              ? 'smtp'
+              : 'none',
       whatsappConfigured: hasWhatsapp,
     });
   });

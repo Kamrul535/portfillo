@@ -11,6 +11,7 @@ export interface ProjectItem {
   highlights: string[];
   liveUrl?: string;
   imagePath: string;
+  imageFit?: 'cover' | 'contain';
 }
 
 export interface SkillGroup {
@@ -122,6 +123,25 @@ export const KAMRUL_PROFILE = {
       ],
       liveUrl: 'https://feribazar.com',
       imagePath: '/src/assets/images/project_feribazar_commerce_1797938182619.jpg',
+    },
+    {
+      id: 'alifcart',
+      title: 'Alif Cart E-Commerce Platform',
+      domain: 'alifcart.com',
+      category: 'fintech',
+      categoryLabel: 'Fintech & Commerce',
+      period: '2025 – 2026',
+      summary:
+        'Online retail marketplace and e-commerce storefront designed for fast, reliable nationwide shopping alongside custom brand campaign visuals.',
+      impact: 'Live e-commerce storefront & branded promotional creative system',
+      stack: ['E-Commerce', 'Web Platform', 'Responsive UI', 'Brand & Banner Design'],
+      highlights: [
+        'Delivered the alifcart.com online marketplace experience focused on product discovery and nationwide delivery.',
+        'Designed the split-tone marketplace hero banner and promotional campaign creatives for the storefront.',
+      ],
+      liveUrl: 'https://alifcart.com',
+      imagePath: '/assets/aistudio/Up_to_60__OFF_acb2ae83.png',
+      imageFit: 'contain',
     },
     {
       id: 'pharmacy-flutter',
@@ -253,7 +273,7 @@ LinkedIn: linkedin.com/in/kamrulhasan
 Online Resume: https://resume-lilac-xi-59.vercel.app/
 
 Summary:
-Versatile Full Stack Developer and DevOps Engineer with 1+ year of professional industry experience and an official Internship Certificate from Softdro Software Service Company. Proven track record building and automating high-performance web platforms including softdro.com, coinblot.com, and feribazar.com. Expert in engineering web applications, APIs, and infrastructure using Python (FastAPI & Django), Next.js, Symfony, Vue.js, Spring Boot, Flutter, Docker, Kubernetes, Terraform, GitHub Actions CI/CD, Prometheus/Grafana/Loki observability, and Linux shell scripting, alongside penetration testing and OWASP secure coding standards.
+Versatile Full Stack Developer and DevOps Engineer with 1+ year of professional industry experience and an official Internship Certificate from Softdro Software Service Company. Proven track record building and automating high-performance web platforms including softdro.com, coinblot.com, feribazar.com, and alifcart.com. Expert in engineering web applications, APIs, and infrastructure using Python (FastAPI & Django), Next.js, Symfony, Vue.js, Spring Boot, Flutter, Docker, Kubernetes, Terraform, GitHub Actions CI/CD, Prometheus/Grafana/Loki observability, and Linux shell scripting, alongside penetration testing and OWASP secure coding standards.
 
 Work Experience:
 - Junior Software Engineer at Softdro Software Service Company (2025 – 2026), Official 1-Year Experience & Intern Certificate.
@@ -266,7 +286,8 @@ Key Projects:
 1. Softdro Official Agency Website (softdro.com) — Symfony (PHP), Vue.js, Next.js, REST APIs, Tailwind CSS, PostgreSQL. Focused on fast load times, dynamic component rendering, and responsive UI.
 2. Coinblot (coinblot.com) — Symfony (PHP), Vue.js, Next.js, REST APIs, PostgreSQL. Contributed to frontend and integration layer, secure data flow, real-time metrics, cross-browser stability.
 3. Feribazar Multi-Vendor E-Commerce Platform (feribazar.com) — Symfony (PHP), Vue.js, MySQL, RESTful APIs, State Management. Multi-vendor inventory tracking, interactive cart management, payment gateway integration, real-time order processing.
-4. Mobile E-Commerce & Pharmacy Management Systems — Flutter, Spring Boot, Next.js, TypeScript, Python, Django, FastAPI, PostgreSQL. Cross-platform Flutter mobile app backed by Spring Boot microservices with dynamic filtering and authentication; plus a full-stack Pharmacy POS & Stock Analytics System with type-safe Next.js modules and Python Django/FastAPI backend logic.
+4. Alif Cart E-Commerce Platform (alifcart.com) — Online retail marketplace and storefront focused on fast, reliable nationwide shopping, paired with custom brand campaign visuals and hero banner design.
+5. Mobile E-Commerce & Pharmacy Management Systems — Flutter, Spring Boot, Next.js, TypeScript, Python, Django, FastAPI, PostgreSQL. Cross-platform Flutter mobile app backed by Spring Boot microservices with dynamic filtering and authentication; plus a full-stack Pharmacy POS & Stock Analytics System with type-safe Next.js modules and Python Django/FastAPI backend logic.
 
 Graphic Design Portfolio:
 1. Feribazar Sweet Dessert Promotional Banner — Food campaign banner (Bashundhara R/A, Block-F) with scalloped product framing and bold emerald/coral typography.

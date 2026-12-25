@@ -59,7 +59,11 @@ export const ProjectLightbox: React.FC<ProjectLightboxProps> = ({
                   alt={project.title}
                   referrerPolicy="no-referrer"
                   onError={() => setImgError(true)}
-                  className="h-full w-full object-cover"
+                  className={`h-full w-full ${
+                    project.imageFit === 'contain'
+                      ? 'object-contain bg-[#0B0D12] p-3'
+                      : 'object-cover'
+                  }`}
                 />
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#141821] to-[#0B0D12] p-6 text-center">

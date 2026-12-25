@@ -19,6 +19,15 @@ export interface SkillGroup {
   items: string[];
 }
 
+export interface GraphicDesignItem {
+  id: string;
+  title: string;
+  client: string;
+  category: string;
+  summary: string;
+  imagePath: string;
+}
+
 export const KAMRUL_PROFILE = {
   name: 'Kamrul Hasan',
   headline: 'Full Stack Developer · DevOps & Cloud Engineer · Cybersecurity Enthusiast',
@@ -133,6 +142,35 @@ export const KAMRUL_PROFILE = {
       imagePath: '/src/assets/images/project_pharmacy_flutter_1797938184304.jpg',
     },
   ] as ProjectItem[],
+  graphicDesigns: [
+    {
+      id: 'feribazar-sweet-dessert',
+      title: 'Sweet Dessert Promotional Banner',
+      client: 'Feribazar · Bashundhara R/A, Block-F',
+      category: 'Food & Promo Banner',
+      summary:
+        'Panoramic campaign banner designed for feribazar.com featuring a scalloped dessert photo frame, bold emerald and coral typography, and playful geometric accents.',
+      imagePath: '/assets/aistudio/Up_to_60__OFF__1__f33ad769.png',
+    },
+    {
+      id: 'feribazar-mega-sale',
+      title: 'Mega Sale Fashion Lookbook Banner',
+      client: 'Feribazar · feribazar@gmail.com',
+      category: 'Fashion Campaign',
+      summary:
+        'High-contrast dark navy hero banner for Feribazar’s seasonal sale, pairing a three-panel lookbook collage with a crisp framed serif headline and subtle circular accents.',
+      imagePath: '/assets/aistudio/Up_to_60__OFF__2__f7cdab84.png',
+    },
+    {
+      id: 'alif-cart-ecommerce',
+      title: 'Alif Cart Marketplace Hero Banner',
+      client: 'Alif Cart',
+      category: 'E-Commerce Banner',
+      summary:
+        'Split-tone storefront banner highlighting fast nationwide shipping with curated watch, leather bag, footwear, and apparel compositing alongside a branded tote bag visual.',
+      imagePath: '/assets/aistudio/Up_to_60__OFF_acb2ae83.png',
+    },
+  ] as GraphicDesignItem[],
   skills: [
     {
       id: 'languages',
@@ -230,6 +268,11 @@ Key Projects:
 3. Feribazar Multi-Vendor E-Commerce Platform (feribazar.com) — Symfony (PHP), Vue.js, MySQL, RESTful APIs, State Management. Multi-vendor inventory tracking, interactive cart management, payment gateway integration, real-time order processing.
 4. Mobile E-Commerce & Pharmacy Management Systems — Flutter, Spring Boot, Next.js, TypeScript, Python, Django, FastAPI, PostgreSQL. Cross-platform Flutter mobile app backed by Spring Boot microservices with dynamic filtering and authentication; plus a full-stack Pharmacy POS & Stock Analytics System with type-safe Next.js modules and Python Django/FastAPI backend logic.
 
+Graphic Design Portfolio:
+1. Feribazar Sweet Dessert Promotional Banner — Food campaign banner (Bashundhara R/A, Block-F) with scalloped product framing and bold emerald/coral typography.
+2. Feribazar Mega Sale Fashion Banner — Dark navy lookbook banner featuring a three-panel fashion collage and framed serif headline.
+3. Alif Cart Marketplace Hero Banner — Split-tone e-commerce banner showcasing fast nationwide shipping with product compositing and branded tote bag imagery.
+
 Technical Skills:
 - Languages: Java, Python, PHP, TypeScript, JavaScript, Dart, C++, SQL, Bash, HTML5, CSS3
 - Frontend: Vue.js, Next.js, React, Flutter, Tailwind CSS, Bootstrap, Responsive UI/UX Design
@@ -237,6 +280,7 @@ Technical Skills:
 - Databases: PostgreSQL, MySQL, MongoDB, SQLite, Doctrine ORM, Hibernate
 - DevOps, Cloud & Observability: Docker, Kubernetes, Terraform, GitHub Actions CI/CD, Prometheus, Grafana, Loki, Linux Scripting (Bash), Git, Linux (Kali/Ubuntu)
 - Cybersecurity: Penetration Testing, OWASP Top 10, Network Security, Vulnerability Assessment, TryHackMe
+- Design: Promotional Banner Design, E-Commerce Visuals, Brand Campaign Creatives
 
 Education & Achievements:
 - Presidency University, Dhaka — B.Sc. in Computer Science & Engineering (2023 – 2027), consistently ranked in Top 3 of batch.

@@ -12,9 +12,10 @@ import {
   Mic,
   Phone,
   ShieldCheck,
+  X,
 } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { KAMRUL_PROFILE, type ProjectItem } from './data/kamrulProfile';
+import { KAMRUL_PROFILE, type GraphicDesignItem, type ProjectItem } from './data/kamrulProfile';
 import { Navbar } from './components/Navbar';
 import { ProjectLightbox } from './components/ProjectLightbox';
 import { VoiceAgentDrawer } from './components/VoiceAgentDrawer';
@@ -43,6 +44,7 @@ const MARQUEE_ITEMS = [
 export default function App() {
   const [activeFilter, setActiveFilter] = useState<ProjectFilter>('all');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [selectedDesign, setSelectedDesign] = useState<GraphicDesignItem | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [portraitFailed, setPortraitFailed] = useState(false);
 
@@ -528,6 +530,82 @@ export default function App() {
             </div>
           </section>
 
+          {/* GRAPHIC DESIGN GALLERY */}
+          <section
+            id="designs"
+            className="mx-auto max-w-[1200px] border-t border-white/[0.08] px-6 py-20 lg:py-24"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-10"
+            >
+              <div className="max-w-2xl space-y-3">
+                <p className="text-xs font-mono text-[#E5A93C]">03. Graphic Design</p>
+                <h2
+                  style={{ textWrap: 'balance' }}
+                  className="font-display text-3xl font-semibold tracking-tight text-[#F2F4F8] sm:text-4xl"
+                >
+                  Campaign banners &amp; brand visuals.
+                </h2>
+                <p className="text-sm leading-relaxed text-[#9CA3AF] sm:text-base">
+                  Promotional and e-commerce storefront banners created for Feribazar and Alif Cart.
+                  Click any banner to inspect it full-width.
+                </p>
+              </div>
+
+              <div className="space-y-8">
+                {KAMRUL_PROFILE.graphicDesigns.map((design) => (
+                  <article
+                    key={design.id}
+                    className="group overflow-hidden rounded-2xl border border-white/[0.08] bg-[#101319] transition-colors duration-200 hover:border-[#E5A93C]/40"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDesign(design)}
+                      aria-label={`Inspect ${design.title} full size`}
+                      className="block w-full overflow-hidden bg-[#0B0D12] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5A93C]"
+                    >
+                      <img
+                        src={design.imagePath}
+                        alt={design.title}
+                        referrerPolicy="no-referrer"
+                        className="h-auto w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.015]"
+                      />
+                    </button>
+
+                    <div className="flex flex-col gap-3 border-t border-white/[0.06] p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7 sm:py-5">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#9CA3AF]">
+                          <span className="text-[#E5A93C]">{design.category}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{design.client}</span>
+                        </div>
+                        <h3 className="font-display text-lg font-semibold tracking-tight text-[#F2F4F8]">
+                          {design.title}
+                        </h3>
+                        <p className="max-w-3xl text-sm leading-relaxed text-[#CBD5E1]">
+                          {design.summary}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDesign(design)}
+                        className="inline-flex shrink-0 items-center gap-1.5 self-start text-xs font-semibold text-[#F2F4F8] transition-colors hover:text-[#E5A93C] sm:self-center cursor-pointer"
+                      >
+                        <span>View Full Size</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </motion.div>
+          </section>
+
           {/* TECHNICAL SKILLS MATRIX */}
           <section
             id="skills"
@@ -541,7 +619,7 @@ export default function App() {
               className="space-y-12"
             >
               <div className="max-w-2xl space-y-3">
-                <p className="text-xs font-mono text-[#E5A93C]">03. Technical Arsenal</p>
+                <p className="text-xs font-mono text-[#E5A93C]">04. Technical Arsenal</p>
                 <h2
                   style={{ textWrap: 'balance' }}
                   className="font-display text-3xl font-semibold tracking-tight text-[#F2F4F8] sm:text-4xl"
@@ -588,7 +666,7 @@ export default function App() {
               {/* Education */}
               <div className="space-y-6 lg:col-span-5">
                 <div className="space-y-2">
-                  <p className="text-xs font-mono text-[#E5A93C]">04. Education</p>
+                  <p className="text-xs font-mono text-[#E5A93C]">05. Education</p>
                   <h2 className="font-display text-3xl font-semibold tracking-tight text-[#F2F4F8]">
                     Academic Foundation
                   </h2>
@@ -614,7 +692,7 @@ export default function App() {
               <div className="space-y-6 lg:col-span-7">
                 <div className="space-y-2">
                   <p className="text-xs font-mono text-[#E5A93C]">
-                    05. Certifications &amp; Competitive Coding
+                    06. Certifications &amp; Competitive Coding
                   </p>
                   <h2 className="font-display text-3xl font-semibold tracking-tight text-[#F2F4F8]">
                     Verified Milestones
@@ -655,7 +733,7 @@ export default function App() {
               {/* Left: Direct Channels & AI Agent Launch */}
               <div className="space-y-8 lg:col-span-5">
                 <div className="space-y-3">
-                  <p className="text-xs font-mono text-[#E5A93C]">06. Connect</p>
+                  <p className="text-xs font-mono text-[#E5A93C]">07. Connect</p>
                   <h2
                     style={{ textWrap: 'balance' }}
                     className="font-display text-3xl font-semibold tracking-tight text-[#F2F4F8] sm:text-4xl"
@@ -865,6 +943,61 @@ export default function App() {
             )
           }
         />
+
+        <AnimatePresence>
+          {selectedDesign && (
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={selectedDesign.title}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setSelectedDesign(null)}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm sm:p-8"
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                onClick={(e) => e.stopPropagation()}
+                className="relative w-full max-w-6xl overflow-hidden rounded-2xl border border-white/10 bg-[#0B0D12] shadow-2xl"
+              >
+                <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] px-5 py-4">
+                  <div>
+                    <p className="font-mono text-xs text-[#E5A93C]">
+                      {selectedDesign.category} · {selectedDesign.client}
+                    </p>
+                    <h3 className="font-display text-base font-semibold text-[#F2F4F8] sm:text-lg">
+                      {selectedDesign.title}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDesign(null)}
+                    aria-label="Close banner preview"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 text-[#9CA3AF] transition-colors hover:bg-white/5 hover:text-[#F2F4F8] cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                <div className="bg-[#08090C] p-3 sm:p-6">
+                  <img
+                    src={selectedDesign.imagePath}
+                    alt={selectedDesign.title}
+                    referrerPolicy="no-referrer"
+                    className="max-h-[72vh] w-full rounded-lg object-contain"
+                  />
+                </div>
+                <div className="border-t border-white/[0.08] px-5 py-4 text-sm text-[#CBD5E1]">
+                  {selectedDesign.summary}
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <VoiceAgentDrawer
           isOpen={agentOpen}
